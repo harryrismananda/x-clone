@@ -35,7 +35,7 @@ export default class User {
   static async createNewUser (payload) {
     const collection = this.getCollection()
     await collection.insertOne(payload)
-    return {message: "User registered successfully"}
+    return "User registered successfully"
   }
 
 

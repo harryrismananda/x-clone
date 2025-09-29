@@ -6,14 +6,14 @@
 My Social Media App adalah sebuah aplikasi client(mobile)-server. Challenge ini juga merupakan salah satu aplikasi mobile pertama dan terakhir kamu, jadi kerjakan dengan baik sebagai bekal portofolio kamu. Pada challenge ini, kamu diminta untuk membuat aplikasi client(mobile)-server dengan detail sebagai berikut:
 
 ### Struktur Folder
-- [ ] server: untuk menyimpan aplikasi server GraphQL kamu 
+- [X] server: untuk menyimpan aplikasi server GraphQL kamu 
 - [ ] app: untuk menyimpan aplikasi mobile React Native kamu
 
 
 ### Fitur
-- [ ] Fitur Register
-- [ ] Fitur Login
-- [ ] FItur Add Post
+- [X] Fitur Register
+- [X] Fitur Login
+- [X] FItur Add Post
 - [ ] Fitur Show Post (berdasarkan yang paling baru)
 - [ ] Fitur Comment Post (Embedded Document)
 - [ ] Fitur search user berdasarkan nama atau username
