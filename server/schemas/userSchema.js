@@ -15,6 +15,7 @@ export const userTypeDefs = `#graphql
   type Query {
     getUsers: [User]
     getUserById(id: ID): User
+    searchUser(query: String): [User]
   }
 
   input UserInput {
@@ -46,6 +47,12 @@ export const userResolvers = {
       const {id} = args
       const user = await User.getUserById(id)
       return user
+    },
+    searchUser: async (_, args) => {
+      const {query} = args;
+      const users = await User.searchUserByUsername(query)
+      if(users.length === 0) throw new Error ("No user found")
+      return users
     }
   },
   Mutation: {

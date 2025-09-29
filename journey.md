@@ -4,18 +4,18 @@
 
 ### Setup Project: Tema Aplikasi, Apollo Server, GraphQL
 Silahkan setup project aplikasi server kamu:
-- [ ] Install MongoDB database pada komputer kamu atau menggunakan MongoDB Atlas
-- [ ] Install package yang dibutuhkan: @apollo/server, graphql dan mongodb sebagai MongoDB driver
-- [ ] Pilih tema sesuai dengan pilihan dan kesepakatan instructor, tuliskan dalam README github kamu
+- [X] Install MongoDB database pada komputer kamu atau menggunakan MongoDB Atlas
+- [X] Install package yang dibutuhkan: @apollo/server, graphql dan mongodb sebagai MongoDB driver
+- [X] Pilih tema sesuai dengan pilihan dan kesepakatan instructor, tuliskan dalam README github kamu
 - [ ] Buatlah aplikasi server GraphQL menggunakan Apollo Server dengan PORT default: 3000
 
 
 ### GraphQL - Apollo Server
 Buatlah Aplikasi server GraphQL dengan menggunakan Apollo Server yang memiliki fungsi sebagai berikut:
-- [ ] Register (Mutation)
-- [ ] Login (Query)
-- [ ] Get Post (Query)
-- [ ] Add Post (Mutation)
+- [X] Register (Mutation)
+- [X] Login (Query)
+- [X] Get Post (Query)
+- [X] Add Post (Mutation)
 - [ ] Comment Post (Mutation)
 - [ ] Search User (Query)
 - [ ] Follow (Mutation)
@@ -24,14 +24,14 @@ Buatlah Aplikasi server GraphQL dengan menggunakan Apollo Server yang memiliki f
 
 ### MongoDB 1
 Buatlah fungsi/method pada aplikasi server GraphQL kamu yang menghubungkan dengan database MongoDB dengan fungsi sebagai berikut:
-- [ ] Add user: untuk kebutuhan register
-- [ ] Get user by username dan password: untuk kebutuhan login
+- [X] Add user: untuk kebutuhan register
+- [X] Get user by username dan password: untuk kebutuhan login
 - [ ] Search users by name/username: untuk kebutuhan mencari user berdasarkan nama atau username
 - [ ] Follow User: untuk kebutuhan memfollow user
-- [ ] Get User by Id: untuk menampilkan profile user
-- [ ] Add Post: untuk menambahkan post baru
-- [ ] Get Posts: mengambil daftar post berdasarkan yang terbaru
-- [ ] Get Post by Id: mengambil post berdasarkan id
+- [X] Get User by Id: untuk menampilkan profile user
+- [X] Add Post: untuk menambahkan post baru
+- [X] Get Posts: mengambil daftar post berdasarkan yang terbaru
+- [X] Get Post by Id: mengambil post berdasarkan id
 - [ ] Comment Post: untuk menambahkan komentar pada post
 - [ ] Like Post: untuk menambahkan like pada post
 

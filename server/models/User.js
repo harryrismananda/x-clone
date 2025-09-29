@@ -8,37 +8,56 @@ export default class User {
     return collection;
   }
 
-  static async getUsers () {
-    const collection = this.getCollection()
-    const users = await collection.find({}).toArray()
-    return users
+  static async getUsers() {
+    const collection = this.getCollection();
+    const users = await collection.find({}).toArray();
+    return users;
   }
 
-  static async getUserById (id) {
-    const collection = this.getCollection()
-    const user = await collection.findOne({_id: new ObjectId(id)})
-    return user
+  static async getUserById(id) {
+    const collection = this.getCollection();
+    const user = await collection.findOne({ _id: new ObjectId(id) });
+    return user;
   }
 
-  static async getUserByUsername (username) {
-    const collection = this.getCollection()
-    const user = await collection.findOne({username})
-    return user
+  static async getUserByUsername(username) {
+    const collection = this.getCollection();
+    const user = await collection.findOne({ username });
+    return user;
   }
 
-  static async getUserByEmail (email) {
-    const collection = this.getCollection()
-    const user = await collection.findOne({email})
-    return user
+  static async getUserByEmail(email) {
+    const collection = this.getCollection();
+    const user = await collection.findOne({ email });
+    return user;
   }
 
-  static async createNewUser (payload) {
-    const collection = this.getCollection()
-    await collection.insertOne(payload)
-    return "User registered successfully"
+  static async createNewUser(payload) {
+    const collection = this.getCollection();
+    await collection.insertOne(payload);
+    return "User registered successfully";
   }
 
-
-
-
+  static async searchUserByUsername(username = "") {
+    const collection = this.getCollection();
+    const users = await collection
+      .find({
+        $or: [
+          {
+            username: {
+              $regex: username,
+              $options: "i",
+            },
+          },
+          {
+            name: {
+              $regex: username,
+              $options: "i"
+            }
+          }
+        ],
+      })
+      .toArray();
+    return users;
+  }
 }
