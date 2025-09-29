@@ -1,0 +1,87 @@
+import { comparePassword, hashPassword } from "../helpers/bcrypt.js";
+import { signToken } from "../helpers/jwt.js";
+import User from "../models/User.js";
+
+export const userTypeDefs = `#graphql
+  type User {
+    name: String
+    username: String
+    email: String
+    password: String
+  }
+
+
+  type Query {
+    getUsers: [User]
+    getUserById(id: ID): User
+  }
+
+  type Response {
+    message: String
+    user: User
+  }
+
+  input UserInput {
+    name: String
+    username: String
+    email: String
+    password: String
+  }
+  
+  input LoginInput {
+    email: String
+    password: String
+  }
+  
+  type Mutation {
+    registerUser(newUser: UserInput): Response
+    loginUser(user: LoginInput): String
+  }
+`;
+
+
+export const userResolvers = {
+  Query: {
+    getUsers: async () => {
+      const users = await User.getUsers()
+      return users
+    },
+    getUserById: async (_, args) => {
+      const {id} = args
+      const user = await User.getUserById(id)
+      return user
+    }
+  },
+  Mutation: {
+    registerUser: async (_, args) => {
+      //yang belum validasi unique username dan email, serta validasi email format
+      const {name, username, email, password} = args.newUser;
+      if(!username) throw new Error ("Username is required!")
+      if(!email) throw new Error ("Email is required!")
+      if(!password) throw new Error ("Password is required!")
+      if(password.length < 5) throw new Error ("Password minimum 5 characters!")
+      const findUniqueEmail = await User.getUserByEmail(email)
+      if (findUniqueEmail) throw new Error ("Email has been used")
+      const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+      if (!isEmail(email)) throw new Error('invalid email format');
+      const findUniqueUsername = await User.getUserByUsername(username)
+      if (findUniqueUsername) throw new Error ("Username has been used")
+
+      const hashedPassword = hashPassword(password)
+      const payload = {name, username, email, hashedPassword}
+      const response = await User.createNewUser(payload)
+      return response
+    },
+    loginUser: async (_, args) => {
+      const {email, password} = args.user
+      if(!email) throw new Error ("Email is required")
+      if(!password) throw new Error ("Password is required")
+      const user = await User.getUserByEmail(email)
+      if(!user) throw new Error ("Invalid email/password")
+      const validPass = comparePassword(password, user.hashedPassword)
+      if(!validPass) throw new Error ("Invalid email/password")
+      const access_token = signToken({id: user.id, username: user.username, email:user.email})
+      return access_token
+    }
+  }
+};
