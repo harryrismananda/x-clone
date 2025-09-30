@@ -22,6 +22,7 @@ export default class Post {
             },
           },
           { $unwind: { path: "$author" } },
+          { $sort: { createdAt: -1 } }
         ],
         { maxTimeMS: 60000, allowDiskUse: true }
       )

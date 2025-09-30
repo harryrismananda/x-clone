@@ -14,10 +14,10 @@ My Social Media App adalah sebuah aplikasi client(mobile)-server. Challenge ini 
 - [X] Fitur Register
 - [X] Fitur Login
 - [X] FItur Add Post
-- [ ] Fitur Show Post (berdasarkan yang paling baru)
-- [ ] Fitur Comment Post (Embedded Document)
-- [ ] Fitur search user berdasarkan nama atau username
-- [ ] Fitur follow
-- [ ] Menampilkan Followers dan Following dari setiap user (Reference with $lookup)
-- [ ] Fitur Like Post
+- [X] Fitur Show Post (berdasarkan yang paling baru)
+- [X] Fitur Comment Post (Embedded Document)
+- [X] Fitur search user berdasarkan nama atau username
+- [X] Fitur follow
+- [X] Menampilkan Followers dan Following dari setiap user (Reference with $lookup)
+- [X] Fitur Like Post
 - [ ] Menampilkan total like dari setiap post
