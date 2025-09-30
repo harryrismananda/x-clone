@@ -26,6 +26,17 @@ export default class Post {
     return "New post has been created"
   }
 
+  static async addComment (postId, payload){
+    const collection = this.getCollection()
+    await collection.updateOne({_id: new ObjectId(postId)}, {$push: {Comment: payload}})
+    return `New comment has been added to post ${postId}`
+  }
+
+  static async addLike (postId, payload){
+    const collection = this.getCollection()
+    await collection.updateOne({_id: new ObjectId(postId)}, {$push: {Like: payload}})
+    return `New like has been added to post ${postId}`
+  }
 
 
 }

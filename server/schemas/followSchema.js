@@ -31,8 +31,8 @@ export const followResolver= {
     createFollow: async (_, args, contextValue) => {
       const user = await contextValue.authN()
       const followingId = new ObjectId(args.followingId)
-      const createdAt = new Date().toISOString()
-      const updatedAt = new Date().toISOString()
+      const createdAt = new Date()
+      const updatedAt = new Date()
       const payload = {followerId: user._id, followingId, createdAt, updatedAt}
       const message = await Follow.createFollows(payload)
       return message

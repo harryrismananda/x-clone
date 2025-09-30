@@ -1,14 +1,27 @@
 import Post from "../models/Post.js";
 
-export const postTypeDefs = `
+export const postTypeDefs = `#graphql
+type Comment {
+  content: String
+  username: String
+  createdAt: String
+  updatedAt: String  
+}
+
+type Like {
+  username: String
+  createdAt: String
+  updatedAt: String
+}
+
 type Post {
     _id: ID
     content: String
     tags: [String]
     imgUrl: String
     authorId: ID
-    comments: [Comments]
-    likes: [Likes]
+    comments: [Comment]
+    likes: [Like]
     createdAt: String
     updatedAt: String
 }
@@ -22,21 +35,17 @@ input PostInput {
     content: String
     tags: [String]
     imgUrl: String
-    authorId: ID
-    createdAt: String
-    updatedAt: String
 }
 
 input CommentInput {
+    postId: ID
     content: String
-    username: String
-    createdAt: String
-    updatedAt: String
 }
 
 type Mutation {
   createPost(newPost: PostInput): String
   addComment(newComment: CommentInput): String
+  addLike(postId: ID): String
 }
 
 
@@ -44,25 +53,49 @@ type Mutation {
 
 export const postResolver = {
   Query: {
-    getPosts: async () => {
+    getPosts: async (_, __, contextValue) => {
+      const user = await contextValue.authN()
       const posts = await Post.getPosts();
       return posts;
     },
-    getPostById: async (_, args) => {
+    getPostById: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
       const { id } = args;
       const post = await Post.getPostById(id);
       return post;
     },
   },
   Mutation: {
-    createPost: async (_, args) => {
-      const { content, tags, imgUrl, authorId, createdAt, updatedAt } =
+    createPost: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const { content, tags, imgUrl} =
         args.newPost;
+      const authorId = user._id
+      const createdAt = new Date()
+      const updatedAt = new Date()
       if (!content) throw new Error("Post content is required");
       if (!authorId) throw new Error("Author id is required");
       const payload = { content, tags, imgUrl, authorId, createdAt, updatedAt };
       const message = await Post.createNewPost(payload);
       return message;
     },
+    addComment: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const {postId, content} = args.newComment
+      const createdAt = new Date()
+      const updatedAt = new Date()
+      const payload = {content, username: user.username, createdAt, updatedAt}
+      const message = await Post.addComment(postId, payload)
+      return message
+    },
+    addLike: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const {postId} = args
+      const createdAt = new Date()
+      const updatedAt = new Date()
+      const payload = {username: user.username, createdAt, updatedAt}
+      const message = Post.addLike(postId, payload)
+      return message
+    }
   },
 };

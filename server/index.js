@@ -4,13 +4,15 @@ import { startStandaloneServer } from '@apollo/server/standalone';
 import { userResolvers, userTypeDefs } from './schemas/userSchema.js';
 import { veryifyToken } from './helpers/jwt.js';
 import User from './models/User.js';
+import { postResolver, postTypeDefs } from './schemas/postSchema.js';
+import { followResolver, followTypeDefs } from './schemas/followSchema.js';
 
 
 
 
 const server = new ApolloServer({
-  typeDefs: [userTypeDefs],
-  resolvers: [userResolvers],
+  typeDefs: [userTypeDefs, postTypeDefs, followTypeDefs],
+  resolvers: [userResolvers, postResolver, followResolver],
 });
 
 

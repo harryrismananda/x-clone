@@ -49,8 +49,8 @@ export const userResolvers = {
       return user
     },
     searchUser: async (_, args) => {
-      const {query} = args;
-      const users = await User.searchUserByUsername(query)
+      const {searchTerm} = args;
+      const users = await User.searchUserByUsernameOrName(searchTerm)
       if(users.length === 0) throw new Error ("No user found")
       return users
     }
