@@ -1,3 +1,4 @@
+import { redis } from "../config/redis.js";
 import Post from "../models/Post.js";
 
 export const postTypeDefs = `#graphql
@@ -61,7 +62,12 @@ export const postResolver = {
   Query: {
     getPosts: async (_, __, contextValue) => {
       const user = await contextValue.authN()
+      const postCached = await redis.get(`posts`)
+      if (postCached) {
+        return JSON.parse(postCached)
+      }
       const posts = await Post.getPosts();
+      await redis.set(`posts`, JSON.stringify(posts))
       // console.log(posts[0].author);
       return posts;
     },
@@ -85,6 +91,7 @@ export const postResolver = {
       if (!authorId) throw new Error("Author id is required");
       const payload = { content, tags, imgUrl, authorId, createdAt, updatedAt, comments:[], likes:[] };
       const message = await Post.createNewPost(payload);
+      await redis.del("posts")
       return message;
     },
     addComment: async (_, args, contextValue) => {

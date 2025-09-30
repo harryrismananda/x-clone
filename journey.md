@@ -50,8 +50,8 @@ Buatlah lookup/relasi pada method/fungsi yang berhubungan dengan MongoDB yang su
 
 ### Redis - Cache
 Implementasikan cache pada aplikasi GraphQL server yang sudah dibuat dengan detail sebagai berikut:
-- [ ] Implementasikan cache pada Get Post (Query)
-- [ ] Invalidate cache pada Add Post (Mutation)
+- [X] Implementasikan cache pada Get Post (Query)
+- [X] Invalidate cache pada Add Post (Mutation)
 
 ## Day 3
 ### React Native
