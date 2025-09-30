@@ -38,20 +38,20 @@ export default class User {
     return "User registered successfully";
   }
 
-  static async searchUserByUsername(username = "") {
+  static async searchUserByUsernameOrName(searchTerm) {
     const collection = this.getCollection();
     const users = await collection
       .find({
         $or: [
           {
             username: {
-              $regex: username,
+              $regex: searchTerm,
               $options: "i",
             },
           },
           {
             name: {
-              $regex: username,
+              $regex: searchTerm,
               $options: "i"
             }
           }
