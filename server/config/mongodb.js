@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 
 // Replace the uri string with your connection string
-const uri = "mongodb+srv://admin:admin@cluster0.l4jc60j.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+const uri = process.env.MONGODB_CONNECTION_URL;
 
 export const client = new MongoClient(uri);
 let db = null

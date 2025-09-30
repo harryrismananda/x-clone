@@ -7,7 +7,7 @@ Silahkan setup project aplikasi server kamu:
 - [X] Install MongoDB database pada komputer kamu atau menggunakan MongoDB Atlas
 - [X] Install package yang dibutuhkan: @apollo/server, graphql dan mongodb sebagai MongoDB driver
 - [X] Pilih tema sesuai dengan pilihan dan kesepakatan instructor, tuliskan dalam README github kamu
-- [ ] Buatlah aplikasi server GraphQL menggunakan Apollo Server dengan PORT default: 3000
+- [X] Buatlah aplikasi server GraphQL menggunakan Apollo Server dengan PORT default: 3000
 
 
 ### GraphQL - Apollo Server
@@ -16,36 +16,36 @@ Buatlah Aplikasi server GraphQL dengan menggunakan Apollo Server yang memiliki f
 - [X] Login (Query)
 - [X] Get Post (Query)
 - [X] Add Post (Mutation)
-- [ ] Comment Post (Mutation)
-- [ ] Search User (Query)
-- [ ] Follow (Mutation)
-- [ ] Get User (Query)
-- [ ] Like Post (Mutation)
+- [X] Comment Post (Mutation)
+- [X] Search User (Query)
+- [X] Follow (Mutation)
+- [X] Get User (Query)
+- [X] Like Post (Mutation)
 
 ### MongoDB 1
 Buatlah fungsi/method pada aplikasi server GraphQL kamu yang menghubungkan dengan database MongoDB dengan fungsi sebagai berikut:
 - [X] Add user: untuk kebutuhan register
 - [X] Get user by username dan password: untuk kebutuhan login
-- [ ] Search users by name/username: untuk kebutuhan mencari user berdasarkan nama atau username
-- [ ] Follow User: untuk kebutuhan memfollow user
+- [X] Search users by name/username: untuk kebutuhan mencari user berdasarkan nama atau username
+- [X] Follow User: untuk kebutuhan memfollow user
 - [X] Get User by Id: untuk menampilkan profile user
 - [X] Add Post: untuk menambahkan post baru
 - [X] Get Posts: mengambil daftar post berdasarkan yang terbaru
 - [X] Get Post by Id: mengambil post berdasarkan id
-- [ ] Comment Post: untuk menambahkan komentar pada post
-- [ ] Like Post: untuk menambahkan like pada post
+- [X] Comment Post: untuk menambahkan komentar pada post
+- [X] Like Post: untuk menambahkan like pada post
 
 
 ## Day 2
 
 ### MongoDB 2
 Buatlah lookup/relasi pada method/fungsi yang berhubungan dengan MongoDB yang sudah kamu buat dengan rincian sebagai berikut:
-- [ ] Get Post by Id: mengambil post berdasarkan id
-  - [ ] Menampilkan nama/username user pada data komentar
+- [X] Get Post by Id: mengambil post berdasarkan id
+  - [X] Menampilkan nama/username user pada data komentar
 
-- [ ] Get User by Id: untuk menampilkan profile user
-  - [ ] Menampilkan list nama/username user follower
-  - [ ] Menampilkan list nama/username user following
+- [X] Get User by Id: untuk menampilkan profile user
+  - [X] Menampilkan list nama/username user follower
+  - [X] Menampilkan list nama/username user following
 
 
 ### Redis - Cache

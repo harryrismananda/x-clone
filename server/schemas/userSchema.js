@@ -8,7 +8,8 @@ export const userTypeDefs = `#graphql
     name: String
     username: String
     email: String
-    password: String
+    followersData: [User]
+    followingData: [User]
   }
 
 
@@ -43,13 +44,17 @@ export const userResolvers = {
       const users = await User.getUsers()
       return users
     },
-    getUserById: async (_, args) => {
+    getUserById: async (_, args, contextValue) => {
+      await contextValue.authN()
       const {id} = args
       const user = await User.getUserById(id)
-      return user
+      if (user.length === 0) {
+        throw new Error("User not found")
+      }
+      return user[0]
     },
     searchUser: async (_, args) => {
-      const {searchTerm} = args;
+      const searchTerm = args.query;
       const users = await User.searchUserByUsernameOrName(searchTerm)
       if(users.length === 0) throw new Error ("No user found")
       return users

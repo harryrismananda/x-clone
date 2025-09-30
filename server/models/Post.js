@@ -8,35 +8,72 @@ export default class Post {
     return collection;
   }
 
-  static async getPosts () {
-    const collection = this.getCollection()
-    const posts = await collection.find({}).toArray()
-    return posts
+  static async getPosts() {
+    const collection = this.getCollection();
+    const posts = await collection
+      .aggregate(
+        [
+          {
+            $lookup: {
+              from: "users",
+              localField: "authorId",
+              foreignField: "_id",
+              as: "author",
+            },
+          },
+          { $unwind: { path: "$author" } },
+        ],
+        { maxTimeMS: 60000, allowDiskUse: true }
+      )
+      .toArray();
+    return posts;
   }
 
-  static async getPostById(id){
-    const collection = this.getCollection()
-    const post = await collection.findOne({_id: new ObjectId(id)})
-    return post
+  static async getPostById(id) {
+    const collection = this.getCollection();
+    const post = await collection.aggregate(
+  [
+    {
+      $match: {
+        _id: new ObjectId(id)
+      }
+    },
+    {
+      $lookup: {
+        from: 'users',
+        localField: 'authorId',
+        foreignField: '_id',
+        as: 'author'
+      }
+    },
+    { $unwind: { path: '$author' } }
+  ],
+  { maxTimeMS: 60000, allowDiskUse: true }
+).toArray();
+    return post[0];
   }
 
-  static async createNewPost(payload){
-    const collection = this.getCollection()
-    await collection.insertOne(payload)
-    return "New post has been created"
+  static async createNewPost(payload) {
+    const collection = this.getCollection();
+    await collection.insertOne(payload);
+    return "New post has been created";
   }
 
-  static async addComment (postId, payload){
-    const collection = this.getCollection()
-    await collection.updateOne({_id: new ObjectId(postId)}, {$push: {Comment: payload}})
-    return `New comment has been added to post ${postId}`
+  static async addComment(postId, payload) {
+    const collection = this.getCollection();
+    await collection.updateOne(
+      { _id: new ObjectId(postId) },
+      { $push: { comments: payload } }
+    );
+    return `New comment has been added to post ${postId}`;
   }
 
-  static async addLike (postId, payload){
-    const collection = this.getCollection()
-    await collection.updateOne({_id: new ObjectId(postId)}, {$push: {Like: payload}})
-    return `New like has been added to post ${postId}`
+  static async addLike(postId, payload) {
+    const collection = this.getCollection();
+    await collection.updateOne(
+      { _id: new ObjectId(postId) },
+      { $push: { likes: payload } }
+    );
+    return `New like has been added to post ${postId}`;
   }
-
-
 }

@@ -15,8 +15,52 @@ export default class User {
   }
 
   static async getUserById(id) {
+    // console.log(id)
     const collection = this.getCollection();
-    const user = await collection.findOne({ _id: new ObjectId(id) });
+    const user = await collection.aggregate(
+      [
+        {
+          $match: {
+            _id: new ObjectId(id),
+          },
+        },
+        {
+          $lookup: {
+            from: "follows",
+            localField: "_id",
+            foreignField: "followerId",
+            as: "following",
+          },
+        },
+        {
+          $lookup: {
+            from: "users",
+            localField: "following.followingId",
+            foreignField: "_id",
+            as: "followingData",
+          },
+        },
+        {
+          $lookup: {
+            from: "follows",
+            localField: "_id",
+            foreignField: "followingId",
+            as: "followers",
+          },
+        },
+        {
+          $lookup: {
+            from: "users",
+            localField: "followers.followerId",
+            foreignField: "_id",
+            as: "followersData",
+          },
+        },
+        { $project: { following: 0, followers: 0 } },
+      ],
+      { maxTimeMS: 60000, allowDiskUse: true }
+    ).toArray();
+    // console.log(user)
     return user;
   }
 
@@ -52,9 +96,9 @@ export default class User {
           {
             name: {
               $regex: searchTerm,
-              $options: "i"
-            }
-          }
+              $options: "i",
+            },
+          },
         ],
       })
       .toArray();

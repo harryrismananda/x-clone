@@ -13,6 +13,11 @@ type Like {
   createdAt: String
   updatedAt: String
 }
+type Author {
+  _id: ID
+  name: String
+  username: String
+}
 
 type Post {
     _id: ID
@@ -24,6 +29,7 @@ type Post {
     likes: [Like]
     createdAt: String
     updatedAt: String
+    author: Author
 }
 
 type Query {
@@ -56,6 +62,7 @@ export const postResolver = {
     getPosts: async (_, __, contextValue) => {
       const user = await contextValue.authN()
       const posts = await Post.getPosts();
+      // console.log(posts[0].author);
       return posts;
     },
     getPostById: async (_, args, contextValue) => {
@@ -68,6 +75,7 @@ export const postResolver = {
   Mutation: {
     createPost: async (_, args, contextValue) => {
       const user = await contextValue.authN()
+    // console.log(user);
       const { content, tags, imgUrl} =
         args.newPost;
       const authorId = user._id
@@ -75,7 +83,7 @@ export const postResolver = {
       const updatedAt = new Date()
       if (!content) throw new Error("Post content is required");
       if (!authorId) throw new Error("Author id is required");
-      const payload = { content, tags, imgUrl, authorId, createdAt, updatedAt };
+      const payload = { content, tags, imgUrl, authorId, createdAt, updatedAt, comments:[], likes:[] };
       const message = await Post.createNewPost(payload);
       return message;
     },
