@@ -17,7 +17,7 @@ const server = new ApolloServer({
 
 
 const { url } = await startStandaloneServer(server, {
-  listen: { port: 3000 },
+  listen: { port: process.env.PORT },
   context: async ({req, res}) => {
     const authN = async () => {
       if (!req.headers.authorization) {
