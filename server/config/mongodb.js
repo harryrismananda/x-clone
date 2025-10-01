@@ -8,7 +8,7 @@ let db = null
 
 function connect () {
     try {
-        db = client.db('gc01_hck87');
+        db = client.db(process.env.DB_NAME);
         return db
     } catch (err) {
         console.log("error connection to mongoDB", err);
