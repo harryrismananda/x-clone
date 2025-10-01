@@ -13,6 +13,7 @@ import { followResolver, followTypeDefs } from './schemas/followSchema.js';
 const server = new ApolloServer({
   typeDefs: [userTypeDefs, postTypeDefs, followTypeDefs],
   resolvers: [userResolvers, postResolver, followResolver],
+  introspection: true
 });
 
 
