@@ -11,27 +11,61 @@ import {
   StatusBar,
   ScrollView 
 } from 'react-native'
+import { gql } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 
 const { width, height } = Dimensions.get('window')
 
+const REGISTER = gql`
+mutation register($newUser: UserInput) {
+  registerUser(newUser: $newUser)
+}
+`
+
+
 const RegisterScreen = () => {
   const navigation = useNavigation()
-  const [email, setEmail] = useState('')
-  const [name, setName] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const [register, {loading, data, error}] = useMutation(REGISTER,
+    {onCompleted: () => {
+      navigation.navigate("LoginScreen")
+    }
 
-  const isFormValid = email && name && username && password
+    }
+  );
+  const [form, setForm] = useState({
+    name:"",
+    username:"",
+    email: "",
+    password: ""
+  })
+
+  const handleChange = (text, name) => {
+    setForm({
+      ...form, 
+      [name]:text
+    })
+  }
+  
 
   const handleRegister = () => {
-    // TODO: Add registration logic
-    console.log('Registration data:', { email, name, username, password })
-    navigation.navigate("LoginScreen")
+    register({
+      variables:
+      {
+        newUser:{
+          email: form.email,
+          name: form.name,
+          username: form.username,
+          password: form.password
+        }
+      }
+    })
+    
+    
   }
-
+  if (loading) return <View><Text>loading...</Text></View>
   return (
     <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="light-content" backgroundColor="#000000" />
+    <StatusBar barStyle="light-content" backgroundColor="#000000" />
       
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* Header Section */}
@@ -60,8 +94,8 @@ const RegisterScreen = () => {
               style={styles.input}
               placeholder="Email"
               placeholderTextColor="#71767b"
-              value={email}
-              onChangeText={setEmail}
+              value={form.email}
+              onChangeText={handleChange}
               autoCapitalize="none"
               keyboardType="email-address"
               autoComplete="email"
@@ -69,10 +103,10 @@ const RegisterScreen = () => {
             
             <TextInput
               style={styles.input}
-              placeholder="Name"
+              placeholder="Full Name"
               placeholderTextColor="#71767b"
-              value={name}
-              onChangeText={setName}
+              value={form.name}
+              onChangeText={handleChange}
               autoCapitalize="words"
               autoComplete="name"
             />
@@ -81,8 +115,8 @@ const RegisterScreen = () => {
               style={styles.input}
               placeholder="Username"
               placeholderTextColor="#71767b"
-              value={username}
-              onChangeText={setUsername}
+              value={form.username}
+              onChangeText={handleChange}
               autoCapitalize="none"
               autoComplete="username"
             />
@@ -91,8 +125,8 @@ const RegisterScreen = () => {
               style={styles.input}
               placeholder="Password"
               placeholderTextColor="#71767b"
-              value={password}
-              onChangeText={setPassword}
+              value={form.password}
+              onChangeText={handleChange}
               secureTextEntry
               autoComplete="new-password"
             />
@@ -107,14 +141,13 @@ const RegisterScreen = () => {
               <Text style={styles.termsLink}>Cookie Use</Text>.
             </Text>
           </View>
-
+          {error && <Text style={{color: "red"}}>{error?.message}</Text>}
           {/* Register Button */}
           <TouchableOpacity 
-            style={[styles.primaryButton, !isFormValid && styles.disabledButton]}
+            style={styles.primaryButton}
             onPress={handleRegister}
-            disabled={!isFormValid}
           >
-            <Text style={[styles.primaryButtonText, !isFormValid && styles.disabledButtonText]}>
+            <Text style={styles.primaryButtonText}>
               Sign up
             </Text>
           </TouchableOpacity>

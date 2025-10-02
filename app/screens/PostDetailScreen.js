@@ -10,8 +10,41 @@ import {
   StatusBar 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { gql } from '@apollo/client'
+import { useQuery } from '@apollo/client/react'
 
-const PostDetailScreen = () => {
+const GET_POST_DETAIL=gql`
+query GetPostById($postId: ID) {
+  getPostById(id: $postId) {
+    _id
+    author {
+      _id
+      name
+      username
+    }
+    authorId
+    comments {
+      content
+      username
+    }
+    content
+    createdAt
+    imgUrl
+    likes {
+      username
+      createdAt
+    }
+    tags
+  }
+}
+`
+
+const PostDetailScreen = ({route}) => {
+  const {postId} = route.params
+  const {data, loading, error} = useQuery(GET_POST_DETAIL, {
+    variables: {postId}
+  });
+  console.log(data);
   const [replyText, setReplyText] = useState('')
   const [liked, setLiked] = useState(false)
   const [retweeted, setRetweeted] = useState(false)
@@ -53,18 +86,19 @@ const PostDetailScreen = () => {
     }
   ]
 
-  const renderReply = (reply) => (
-    <View key={reply.id} style={styles.replyContainer}>
+  const renderReply = (reply, index) => (
+    <View key={index} style={styles.replyContainer}>
       <View style={styles.replyHeader}>
         <View style={styles.profileImage}>
+          {/* harusnya yang punya profile */}
           <Text style={styles.profileInitial}>{reply.username[0].toUpperCase()}</Text>
         </View>
         <View style={styles.replyInfo}>
           <View style={styles.userInfo}>
             <Text style={styles.username}>{reply.username}</Text>
-            <Text style={styles.handle}>{reply.handle}</Text>
+            <Text style={styles.handle}>{reply.username}</Text>
             <Text style={styles.time}>·</Text>
-            <Text style={styles.time}>{reply.time}</Text>
+            
           </View>
         </View>
         <TouchableOpacity style={styles.moreButton}>
@@ -99,6 +133,7 @@ const PostDetailScreen = () => {
     </View>
   )
 
+  if (loading) return <View><Text>loading...</Text></View>
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
@@ -116,11 +151,11 @@ const PostDetailScreen = () => {
         <View style={styles.mainPost}>
           <View style={styles.postHeader}>
             <View style={styles.profileImage}>
-              <Text style={styles.profileInitial}>{post.username[0].toUpperCase()}</Text>
+              <Text style={styles.profileInitial}>{data.getPostById.author.name[0].toUpperCase()}</Text>
             </View>
             <View style={styles.postInfo}>
-              <Text style={styles.username}>{post.username}</Text>
-              <Text style={styles.handle}>{post.handle}</Text>
+              <Text style={styles.username}>{data.getPostById.author.username}</Text>
+              <Text style={styles.handle}>{data.getPostById.author.username}</Text>
             </View>
             <TouchableOpacity style={styles.moreButton}>
               <Ionicons name="ellipsis-horizontal" size={20} color="#71767b" />
@@ -128,26 +163,22 @@ const PostDetailScreen = () => {
           </View>
 
           <View style={styles.postContent}>
-            <Text style={styles.postText}>{post.content}</Text>
+            <Text style={styles.postText}>{data.getPostById.content}</Text>
           </View>
 
           <View style={styles.postMeta}>
             <Text style={styles.postTime}>2:15 PM · Oct 2, 2025</Text>
-            <Text style={styles.postViews}>{post.views.toLocaleString()} Views</Text>
           </View>
 
           {/* Engagement Stats */}
           <View style={styles.engagementStats}>
+            
             <TouchableOpacity style={styles.statItem}>
-              <Text style={styles.statNumber}>{post.retweets}</Text>
-              <Text style={styles.statLabel}>Reposts</Text>
+              <Text style={styles.statNumber}>{data.getPostById.comments.length}</Text>
+              <Text style={styles.statLabel}>Comments</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.statItem}>
-              <Text style={styles.statNumber}>{post.comments}</Text>
-              <Text style={styles.statLabel}>Quotes</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.statItem}>
-              <Text style={styles.statNumber}>{post.likes}</Text>
+              <Text style={styles.statNumber}>{data.getPostById.likes.length}</Text>
               <Text style={styles.statLabel}>Likes</Text>
             </TouchableOpacity>
           </View>
@@ -158,16 +189,6 @@ const PostDetailScreen = () => {
               <Ionicons name="chatbubble-outline" size={20} color="#71767b" />
             </TouchableOpacity>
             
-            <TouchableOpacity 
-              style={styles.mainActionButton}
-              onPress={() => setRetweeted(!retweeted)}
-            >
-              <Ionicons 
-                name="repeat-outline" 
-                size={20} 
-                color={retweeted ? "#00ba7c" : "#71767b"} 
-              />
-            </TouchableOpacity>
             
             <TouchableOpacity 
               style={styles.mainActionButton}
@@ -213,7 +234,7 @@ const PostDetailScreen = () => {
 
         {/* Replies */}
         <View style={styles.repliesSection}>
-          {replies.map(renderReply)}
+          {data.getPostById.comments.map((reply, index) => renderReply(reply, index))}
         </View>
       </ScrollView>
     </SafeAreaView>
