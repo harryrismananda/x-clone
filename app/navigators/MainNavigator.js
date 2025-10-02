@@ -1,39 +1,24 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import HomeScreen from '../screens/HomeScreen';
-import SearchScreen from '../screens/SearchScreen';
-import PostDetailScreen from '../screens/PostDetailScreen';
-import ProfileScreen from '../screens/ProfileScreen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-const Tab = createBottomTabNavigator();
+import CreatePostScreen from '../screens/CreatePostScreen';
+import ProfileScreen from '../screens/ProfileScreen';
+import SideBarNavigator from './SideBarNavigator';
+import AddCommentScreen from '../screens/AddCommentScreen';
+import PostDetailScreen from '../screens/PostDetailScreen';
+
 const Stack = createNativeStackNavigator()
 
-const HomeNav = () => {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="HomeScreen" component={HomeScreen} options={{headerShown: false}} />
-      <Stack.Screen name="PostDetailScreen" component={PostDetailScreen} options={{headerShown: false}} />
-    </Stack.Navigator>
-  )
-}
 
-const SearchNav = () => {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="SearchScreen" component={SearchScreen} options={{headerShown: false}} />
-      <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{headerShown: false}} />
-    </Stack.Navigator>
-  )
-}
 
 const MainNavigator = () => {
   return (
-    <Tab.Navigator>
+    <Stack.Navigator>
       {/* Buat navigasi untuk home -> post detail */}
-      <Tab.Screen name="HomeNav" component={HomeNav} options={{headerShown: false}} />
-      
-      {/* buat navigasi untuk search -> profilescreen */}
-      <Tab.Screen name="SearchNav" component={SearchNav} options={{headerShown: false}} />
-    </Tab.Navigator>
+      <Stack.Screen name="SideBarNavigator" component={SideBarNavigator} options={{headerShown: false}} />
+      <Stack.Screen name="CreatePostScreen" component={CreatePostScreen} options={{headerShown: false}} />
+      <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{headerShown: false}} />
+      <Stack.Screen name="PostDetailScreen" component={PostDetailScreen} options={{headerShown: false}} />
+      <Stack.Screen name="AddCommentScreen" component={AddCommentScreen} options={{headerShown: false}} />
+    </Stack.Navigator>
   )
 }
 

@@ -8,117 +8,128 @@ import {
   TouchableOpacity, 
   Dimensions,
   StatusBar, 
-  Button
+  Button,
+  Pressable,
+  FlatList
 } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
+import { gql } from '@apollo/client'
+import { useQuery } from '@apollo/client/react'
+
+const POSTS = gql`
+  query GetPosts {
+    getPosts {
+      _id
+      author {
+        username
+        _id
+        name
+      }
+      authorId
+      comments {
+        username
+        createdAt
+        content
+      }
+      content
+      createdAt
+      imgUrl
+      likes {
+        username
+      }
+      tags
+    }
+  }
+`
+
 
 const { width } = Dimensions.get('window')
 
-// Mock tweet data
-const tweetData = [
-  {
-    id: 1,
-    username: 'johndoe',
-    handle: '@johndoe',
-    time: '2h',
-    content: 'Just finished building an amazing React Native app! The development experience keeps getting better 🚀',
-    likes: 42,
-    retweets: 12,
-    comments: 8
-  },
-  {
-    id: 2,
-    username: 'techguru',
-    handle: '@techguru',
-    time: '4h',
-    content: 'Hot take: TypeScript should be the default for all new JavaScript projects. The type safety alone saves so much debugging time.',
-    likes: 128,
-    retweets: 34,
-    comments: 25
-  },
-  {
-    id: 3,
-    username: 'designpro',
-    handle: '@designpro',
-    time: '6h',
-    content: 'Dark mode UI is not just about making things black. It\'s about creating the right contrast, hierarchy, and visual comfort for users.',
-    likes: 89,
-    retweets: 21,
-    comments: 15
-  },
-  {
-    id: 4,
-    username: 'mobileDev',
-    handle: '@mobileDev',
-    time: '8h',
-    content: 'Pro tip: Always test your React Native app on real devices. Simulators are great for development, but real devices show the true user experience.',
-    likes: 156,
-    retweets: 67,
-    comments: 32
-  }
-]
+
 
 const HomeScreen = () => {
+  const {data, loading, error} = useQuery(POSTS);
+  console.log(data);
   const navigation = useNavigation()
-  const renderTweet = (tweet) => (
-    <View key={tweet.id} style={styles.tweetContainer}>
-      {/* Profile Section */}
-      <View style={styles.tweetHeader}>
-        <View style={styles.profileImage}>
-          <Text style={styles.profileInitial}>{tweet.username[0].toUpperCase()}</Text>
-        </View>
-        <View style={styles.tweetInfo}>
-          <View style={styles.userInfo}>
-            <Text style={styles.username}>{tweet.username}</Text>
-            <Text style={styles.handle}>{tweet.handle}</Text>
-            <Text style={styles.time}>·</Text>
-            <Text style={styles.time}>{tweet.time}</Text>
-          </View>
-        </View>
-        <TouchableOpacity style={styles.moreButton}>
-          <Text style={styles.moreIcon}>⋯</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Tweet Content */}
-      <View style={styles.tweetContent}>
-        <Text style={styles.tweetText}>{tweet.content}</Text>
-      </View>
-
-      {/* Action Buttons */}
-      <View style={styles.tweetActions}>
-        <TouchableOpacity style={styles.actionButton}>
-          <Text style={styles.actionIcon}>💬</Text>
-          <Text style={styles.actionCount}>{tweet.comments}</Text>
-        </TouchableOpacity>
-        
-        
-        <TouchableOpacity style={styles.actionButton}>
-          <Text style={styles.actionIcon}>🤍</Text>
-          <Text style={styles.actionCount}>{tweet.likes}</Text>
-        </TouchableOpacity>
-        
-      
-      </View>
-    </View>
-  )
-
+  if (loading) return <View><Text>loading....</Text></View>
+  if (error) return <View><Text>error....</Text></View>
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
+
+      <FlatList
+      data={data.getPosts}
+      renderItem={({item}) => {
+        return(
+          <Pressable key={item._id}
+          onPress={() => {
+            navigation.navigate("PostDetailScreen", {
+              postId: item._id
+            })
+          }}
+          > 
+            <View key={item._id} style={styles.tweetContainer}>
+              {/* Profile Section */}
+              <View style={styles.tweetHeader}>
+                <View style={styles.profileImage}>
+                  <Text style={styles.profileInitial}>{item.author.name[0].toUpperCase()}</Text>
+                </View>
+                <View style={styles.tweetInfo}>
+                  <View style={styles.userInfo}>
+                    <Text style={styles.username}>{item.author.username}</Text>
+                    <Text style={styles.handle}>{item.author.username}</Text>
+                    <Text style={styles.time}>·</Text>
+                    <Text style={styles.time}>{new Date(item.createdAt).toISOString().split("T")[0]}</Text>
+                  </View>
+                </View>
+                <TouchableOpacity style={styles.moreButton}>
+                  <Text style={styles.moreIcon}>⋯</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Tweet Content */}
+              <View style={styles.tweetContent}>
+                <Text style={styles.tweetText}>{item.content}</Text>
+              </View>
+
+              {/* Action Buttons */}
+              <View style={styles.tweetActions}>
+                <TouchableOpacity style={styles.actionButton}>
+                  <Text style={styles.actionIcon}>💬</Text>
+                  <Text style={styles.actionCount}>{item.comments.length}</Text>
+                </TouchableOpacity>
+                
+                
+                <TouchableOpacity style={styles.actionButton}>
+                  <Text style={styles.actionIcon}>🤍</Text>
+                  <Text style={styles.actionCount}>{item.likes.length}</Text>
+                </TouchableOpacity>
+                
+              
+              </View>
+             </View>
+          </Pressable>
+
+        )
+      }}
+      key={(item) => item._id}
+      /> 
+
       
-      <ScrollView 
-        style={styles.feedContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        {tweetData.map(renderTweet)}
-      </ScrollView>
 
       {/* Floating Tweet Button */}
-      <TouchableOpacity style={styles.floatingButton}>
+      <TouchableOpacity style={styles.floatingButton} 
+      onPress={() => {
+          navigation.navigate("CreatePostScreen")
+        }}
+      >
+        
+
         <View> 
         <Text style={styles.floatingButtonText}>+</Text>
         </View>
+        
       </TouchableOpacity>
     </SafeAreaView>
   )

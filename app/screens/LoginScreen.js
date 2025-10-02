@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { 
   Button, 
@@ -11,17 +11,51 @@ import {
   Dimensions,
   StatusBar 
 } from 'react-native'
+import AuthContext from '../contexts/AuthContext';
+import * as SecureStore from "expo-secure-store"
+import { useMutation } from "@apollo/client/react";
+import { gql } from '@apollo/client';
+
 
 const { width, height } = Dimensions.get('window')
 
+const LOGIN = gql`
+mutation loginUser($user: LoginInput) {
+  loginUser(user: $user)
+}
+`
+
 const LoginScreen = () => {
+  const {setIsLoggedIn} = useContext(AuthContext);
+  const [login, {data, loading, error}] = useMutation(LOGIN, {
+    onCompleted: async (res) => {
+      await SecureStore.setItemAsync("access_token", res.loginUser)
+      setIsLoggedIn(true)
+    }
+  })
+  // console.log(error);
   const navigation = useNavigation()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [form, setForm] = useState({
+    email: "",
+    password: ""
+  })
+  
+  const handleChange = (text, name) => {
+    setForm({
+      ...form, 
+      [name]:text
+    })
+  }
 
   const handleLogin = () => {
-    // TODO: Add login logic
-    navigation.navigate("MainNavigator")
+    login({variables:
+      {
+        user:{
+          email: form.email,
+          password: form.password
+        }
+      }
+    })
   }
 
   return (
@@ -38,11 +72,7 @@ const LoginScreen = () => {
       {/* Main Content */}
       <View style={styles.contentContainer}>
         <Text style={styles.title}>Sign in to X</Text>
-        <Button 
-          title="to main navigator" 
-          onPress={() => {
-            navigation.navigate("MainNavigator")
-          }} />
+        
 
         {/* Input Fields */}
         <View style={styles.inputContainer}>
@@ -50,8 +80,8 @@ const LoginScreen = () => {
             style={styles.input}
             placeholder="Email"
             placeholderTextColor="#71767b"
-            value={email}
-            onChangeText={setEmail}
+            value={form.email}
+            onChangeText={(text) => handleChange(text, "email")}
             autoCapitalize="none"
             keyboardType="email-address"
           />
@@ -60,19 +90,19 @@ const LoginScreen = () => {
             style={styles.input}
             placeholder="Password"
             placeholderTextColor="#71767b"
-            value={password}
-            onChangeText={setPassword}
+            value={form.password}
+            onChangeText={(text) => handleChange(text, "password")}
             secureTextEntry
           />
         </View>
-
+        {error && <Text style={{color: "red"}}>{error?.message}</Text>}
         {/* Sign In Button */}
         <TouchableOpacity 
-          style={[styles.primaryButton, (!email || !password) && styles.disabledButton]}
+          style={styles.primaryButton}
           onPress={handleLogin}
-          disabled={!email || !password}
+          
         >
-          <Text style={[styles.primaryButtonText, (!email || !password) && styles.disabledButtonText]}>
+          <Text style={styles.primaryButtonText}>
             Sign in
           </Text>
         </TouchableOpacity>
