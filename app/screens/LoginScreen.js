@@ -26,7 +26,7 @@ const LoginScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       
       {/* Logo Section */}
       <View style={styles.logoContainer}>
@@ -38,13 +38,18 @@ const LoginScreen = () => {
       {/* Main Content */}
       <View style={styles.contentContainer}>
         <Text style={styles.title}>Sign in to X</Text>
-        
+        <Button 
+          title="to main navigator" 
+          onPress={() => {
+            navigation.navigate("MainNavigator")
+          }} />
+
         {/* Input Fields */}
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
             placeholder="Email"
-            placeholderTextColor="#536471"
+            placeholderTextColor="#71767b"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -54,7 +59,7 @@ const LoginScreen = () => {
           <TextInput
             style={styles.input}
             placeholder="Password"
-            placeholderTextColor="#536471"
+            placeholderTextColor="#71767b"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -94,7 +99,7 @@ export default LoginScreen
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#000000',
   },
   logoContainer: {
     alignItems: 'center',
@@ -110,7 +115,7 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#000000',
+    color: '#ffffff',
   },
   contentContainer: {
     flex: 1,
@@ -120,7 +125,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#0f1419',
+    color: '#ffffff',
     marginBottom: 32,
     textAlign: 'left',
   },
@@ -129,14 +134,14 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#cfd9de',
+    borderColor: '#333639',
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 16,
     fontSize: 17,
     marginBottom: 16,
-    backgroundColor: '#ffffff',
-    color: '#0f1419',
+    backgroundColor: '#000000',
+    color: '#ffffff',
   },
   primaryButton: {
     backgroundColor: '#1d9bf0',
@@ -151,10 +156,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   disabledButton: {
-    backgroundColor: '#8ecdf8',
+    backgroundColor: '#0f4e78',
   },
   disabledButtonText: {
-    color: '#ffffff',
+    color: '#8b98a5',
   },
   forgotPasswordContainer: {
     alignItems: 'flex-start',
@@ -174,7 +179,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   signUpText: {
-    color: '#536471',
+    color: '#71767b',
     fontSize: 15,
   },
   signUpLink: {

@@ -31,7 +31,7 @@ const RegisterScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+            <StatusBar barStyle="light-content" backgroundColor="#000000" />
       
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* Header Section */}
@@ -59,7 +59,7 @@ const RegisterScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor="#536471"
+              placeholderTextColor="#71767b"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -70,7 +70,7 @@ const RegisterScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Name"
-              placeholderTextColor="#536471"
+              placeholderTextColor="#71767b"
               value={name}
               onChangeText={setName}
               autoCapitalize="words"
@@ -80,7 +80,7 @@ const RegisterScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Username"
-              placeholderTextColor="#536471"
+              placeholderTextColor="#71767b"
               value={username}
               onChangeText={setUsername}
               autoCapitalize="none"
@@ -90,7 +90,7 @@ const RegisterScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Password"
-              placeholderTextColor="#536471"
+              placeholderTextColor="#71767b"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -139,7 +139,7 @@ export default RegisterScreen
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#000000',
   },
   scrollContainer: {
     flexGrow: 1,
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 18,
-    color: '#0f1419',
+    color: '#ffffff',
     fontWeight: 'bold',
   },
   logoContainer: {
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#000000',
+    color: '#ffffff',
   },
   contentContainer: {
     flex: 1,
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#0f1419',
+    color: '#ffffff',
     marginBottom: 32,
     textAlign: 'left',
   },
@@ -197,20 +197,20 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#cfd9de',
+    borderColor: '#333639',
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 16,
     fontSize: 17,
     marginBottom: 16,
-    backgroundColor: '#ffffff',
-    color: '#0f1419',
+    backgroundColor: '#000000',
+    color: '#ffffff',
   },
   termsContainer: {
     marginBottom: 32,
   },
   termsText: {
-    color: '#536471',
+    color: '#71767b',
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'left',
@@ -231,10 +231,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   disabledButton: {
-    backgroundColor: '#8ecdf8',
+    backgroundColor: '#0f4e78',
   },
   disabledButtonText: {
-    color: '#ffffff',
+    color: '#8b98a5',
   },
   bottomContainer: {
     paddingHorizontal: 32,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   signInText: {
-    color: '#536471',
+    color: '#71767b',
     fontSize: 15,
   },
   signInLink: {

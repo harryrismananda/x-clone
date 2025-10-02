@@ -6,6 +6,7 @@ import LoginScreen from "./screens/LoginScreen";
 import RegisterScreen from "./screens/RegisterScreen";
 import MainNavigator from "./navigators/MainNavigator";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import CreatePostScreen from "./screens/CreatePostScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -27,6 +28,11 @@ export default function App() {
           <Stack.Screen
             name="MainNavigator"
             component={MainNavigator}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="CreatePostScreen"
+            component={CreatePostScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>
