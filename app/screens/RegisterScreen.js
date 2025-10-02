@@ -95,7 +95,9 @@ const RegisterScreen = () => {
               placeholder="Email"
               placeholderTextColor="#71767b"
               value={form.email}
-              onChangeText={handleChange}
+              onChangeText={(text) => {
+                handleChange(text, "email")
+              }}
               autoCapitalize="none"
               keyboardType="email-address"
               autoComplete="email"
@@ -106,7 +108,9 @@ const RegisterScreen = () => {
               placeholder="Full Name"
               placeholderTextColor="#71767b"
               value={form.name}
-              onChangeText={handleChange}
+                onChangeText={(text) => {
+                handleChange(text, "name")
+              }}
               autoCapitalize="words"
               autoComplete="name"
             />
@@ -116,7 +120,9 @@ const RegisterScreen = () => {
               placeholder="Username"
               placeholderTextColor="#71767b"
               value={form.username}
-              onChangeText={handleChange}
+                onChangeText={(text) => {
+                handleChange(text, "username")
+              }}
               autoCapitalize="none"
               autoComplete="username"
             />
@@ -126,7 +132,9 @@ const RegisterScreen = () => {
               placeholder="Password"
               placeholderTextColor="#71767b"
               value={form.password}
-              onChangeText={handleChange}
+                onChangeText={(text) => {
+                handleChange(text, "password")
+              }}
               secureTextEntry
               autoComplete="new-password"
             />
