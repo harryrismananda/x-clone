@@ -16,6 +16,7 @@ export const followTypeDefs = `#graphql
 
   type Mutation {
     createFollow(followingId: ID): String
+    unfollow(followingId: ID): String
   }
 `;
 
@@ -30,13 +31,23 @@ export const followResolver= {
   Mutation:{
     createFollow: async (_, args, contextValue) => {
       const user = await contextValue.authN()
+      const followerId = user._id
+      const follow = await Follow.getFollowByFollowerId(followerId)
+      if (follow) throw new Error("You already followed this person!")
       const followingId = new ObjectId(args.followingId)
       const createdAt = new Date()
       const updatedAt = new Date()
-      const payload = {followerId: user._id, followingId, createdAt, updatedAt}
+      const payload = {followerId, followingId, createdAt, updatedAt}
       const message = await Follow.createFollows(payload)
       return message
-
+    },
+    unfollow: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const followerId = user._id
+      const follow = await Follow.getFollowByFollowerId(followerId)
+      if (!follow) throw new Error("You haven't followed this person!")
+      const message = await Follow.unfollow(followerId)
+      return message
     }
   }
 }

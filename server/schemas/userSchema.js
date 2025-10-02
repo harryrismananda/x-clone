@@ -17,6 +17,7 @@ export const userTypeDefs = `#graphql
     getUsers: [User]
     getUserById(id: ID): User
     searchUser(query: String): [User]
+    getUserProfile: User
   }
 
   input UserInput {
@@ -58,7 +59,13 @@ export const userResolvers = {
       const users = await User.searchUserByUsernameOrName(searchTerm)
       if(users.length === 0) throw new Error ("No user found")
       return users
-    }
+    },
+    getUserProfile: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const {id} = user._id
+      const userProfile = await User.getUserById(id)
+      return userProfile[0]
+    },
   },
   Mutation: {
     registerUser: async (_, args) => {

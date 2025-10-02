@@ -7,7 +7,7 @@ My Social Media App adalah sebuah aplikasi client(mobile)-server. Challenge ini 
 
 ### Struktur Folder
 - [X] server: untuk menyimpan aplikasi server GraphQL kamu 
-- [ ] app: untuk menyimpan aplikasi mobile React Native kamu
+- [X] app: untuk menyimpan aplikasi mobile React Native kamu
 
 
 ### Fitur
@@ -20,4 +20,4 @@ My Social Media App adalah sebuah aplikasi client(mobile)-server. Challenge ini 
 - [X] Fitur follow
 - [X] Menampilkan Followers dan Following dari setiap user (Reference with $lookup)
 - [X] Fitur Like Post
-- [ ] Menampilkan total like dari setiap post
+- [X] Menampilkan total like dari setiap post

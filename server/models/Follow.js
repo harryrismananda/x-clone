@@ -19,6 +19,18 @@ export default class Follow {
     const follows = await collection.find().toArray()
     return follows
   }
+
+  static async getFollowByFollowerId(id){
+    const collection = this.getCollection()
+    const follow = await collection.findOne({followerId: id})
+    return follow
+  }
+
+  static async unfollow(id){
+    const collection = this.getCollection()
+    await collection.deleteOne({followerId: id})
+    return "Unfollowed successfully"
+  }
   
 
 

@@ -36,6 +36,7 @@ type Post {
 type Query {
   getPosts: [Post]
   getPostById(id: ID): Post
+  getUserPost: [Post]
 }
 
 input PostInput {
@@ -53,6 +54,7 @@ type Mutation {
   createPost(newPost: PostInput): String
   addComment(newComment: CommentInput): String
   addLike(postId: ID): String
+  unlike(postId: ID): String
 }
 
 
@@ -76,6 +78,12 @@ export const postResolver = {
       const { id } = args;
       const post = await Post.getPostById(id);
       return post;
+    },
+    getUserPost: async (_, __, contextValue) => {
+      const user = await contextValue.authN()
+      const posts = await Post.getUserPost(user._id);
+      // console.log(posts[0].author);
+      return posts;
     },
   },
   Mutation: {
@@ -101,6 +109,7 @@ export const postResolver = {
       const updatedAt = new Date()
       const payload = {content, username: user.username, createdAt, updatedAt}
       const message = await Post.addComment(postId, payload)
+      await redis.del("posts")
       return message
     },
     addLike: async (_, args, contextValue) => {
@@ -110,6 +119,15 @@ export const postResolver = {
       const updatedAt = new Date()
       const payload = {username: user.username, createdAt, updatedAt}
       const message = Post.addLike(postId, payload)
+      await redis.del("posts")
+      return message
+    },
+    unlike: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const {postId} = args
+      const payload = {username: user.username}
+      const message = Post.unlike(postId, payload)
+      await redis.del("posts")
       return message
     }
   },
