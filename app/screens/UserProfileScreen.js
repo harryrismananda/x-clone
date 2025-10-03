@@ -15,6 +15,7 @@ import { useQuery } from '@apollo/client/react'
 import ProfileContext from '../contexts/ProfileContext'
 import { useNavigation } from '@react-navigation/native'
 import { USER_POST } from '../graphql/queries'
+import { formatTimeAgo } from '../helpers/helper'
 
 const { width } = Dimensions.get('window')
 
@@ -27,48 +28,8 @@ const UserProfileScreen = () => {
   const [activeTab, setActiveTab] = useState('posts')
   const [isFollowing, setIsFollowing] = useState(false)
 
-  // Format time from createdAt to relative time (same as HomeScreen)
-  // Format time from createdAt to relative time (same as HomeScreen)
-  const formatTimeAgo = (createdAt) => {
-    try {
-      const now = new Date();
-      const postTime = new Date(createdAt);
-      
-      if (isNaN(postTime.getTime())) {
-        return 'Invalid date';
-      }
-      
-      const diffInMs = now - postTime;
-      
-      if (diffInMs < 0) {
-        return 'now';
-      }
-      
-      const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
-      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-      const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
 
-      if (diffInMinutes < 1) {
-        return 'now';
-      } else if (diffInMinutes < 60) {
-        return `${diffInMinutes}m`;
-      } else if (diffInHours < 24) {
-        return `${diffInHours}h`;
-      } else if (diffInDays < 7) {
-        return `${diffInDays}d`;
-      } else {
-        return postTime.toLocaleDateString('id-ID', { 
-          day: 'numeric',
-          month: 'short'
-        });
-      }
-    } catch (error) {
-      console.log('Error formatting date:', error);
-      return 'Invalid date';
-    }
-  }
 
-  // Use real user data from profile context with fallbacks
   const user = {
     username: profileData.getUserProfile?.username,
     name: profileData.getUserProfile?.name,

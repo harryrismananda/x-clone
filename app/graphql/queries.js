@@ -95,3 +95,45 @@ query GetUserPost {
   }
 }
 `
+
+export const SEARCH_USER = gql`
+query SearchUser($query: String) {
+  searchUser(query: $query) {
+    _id
+    email
+    followersData {
+      _id
+      username
+      name
+    }
+    followingData {
+      _id
+      username
+      name
+    }
+    name
+    username
+  }
+}
+`
+
+export const GET_USER_BY_ID = gql`
+query GetUserById($getUserByIdId: ID) {
+  getUserById(id: $getUserByIdId) {
+    _id
+    email
+    name
+    username
+    followersData {
+      _id
+      name
+      username
+    }
+    followingData {
+      _id
+      name
+      username
+    }
+  }
+}
+`

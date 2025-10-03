@@ -18,11 +18,13 @@ import { useContext } from "react";
 import ProfileContext from "../contexts/ProfileContext";
 import { POSTS } from "../graphql/queries";
 import { LIKE, UNLIKE } from "../graphql/mutations";
+import { formatTimeAgo } from "../helpers/helper";
 
 
 
 const HomeScreen = () => {
   const { data, loading, error } = useQuery(POSTS);
+  // console.log(data && data)
   const [like, {data:likeData, loading:likeLoading, error:likeError}] = useMutation(LIKE, {
     refetchQueries: [{query: POSTS}] 
   })
@@ -60,47 +62,7 @@ const HomeScreen = () => {
   }
 
   // Format time from createdAt to relative time
-  const formatTimeAgo = (createdAt) => {
-    try {
-      const now = new Date();
-      const postTime = new Date(createdAt);
-      
-      // Check if the date is valid
-      if (isNaN(postTime.getTime())) {
-        return 'Invalid date';
-      }
-      
-      const diffInMs = now - postTime;
-      
-      // Handle future dates or negative differences
-      if (diffInMs < 0) {
-        return 'now';
-      }
-      
-      const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
-      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-      const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
 
-      if (diffInMinutes < 1) {
-        return 'now';
-      } else if (diffInMinutes < 60) {
-        return `${diffInMinutes}m`;
-      } else if (diffInHours < 24) {
-        return `${diffInHours}h`;
-      } else if (diffInDays < 7) {
-        return `${diffInDays}d`;
-      } else {
-        // For posts older than a week, show the date in Indonesian format
-        return postTime.toLocaleDateString('id-ID', { 
-          day: 'numeric',
-          month: 'short'
-        });
-      }
-    } catch (error) {
-      console.log('Error formatting date:', error);
-      return 'Invalid date';
-    }
-  }
 
   if (loading)
     return (
@@ -114,7 +76,11 @@ const HomeScreen = () => {
         <Text>error....</Text>
       </View>
     );
-    console.log(data.getPosts[0].createdAt);
+    // console.log(new Date(data.getPosts[0].createdAt));
+    // console.log(data.getPosts[0].createdAt);
+    // data.getPosts.forEach(element => {
+    //   console.log(element.createdAt)
+    // });
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />

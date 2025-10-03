@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
+import { useNavigation } from '@react-navigation/native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -11,8 +12,20 @@ import {
   StatusBar 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useMutation } from "@apollo/client/react";
+import { CREATE_POST } from '../graphql/mutations';
+import ProfileContext from '../contexts/ProfileContext'
+import { POSTS, USER_POST } from '../graphql/queries'
 
 const CreatePostScreen = () => {
+  const navigation = useNavigation()
+  const profileData = useContext(ProfileContext)
+  const [createPost, {data, loading, error}] = useMutation(CREATE_POST, {
+    onCompleted: () => {
+      navigation.navigate("SideBarNavigator")
+    },
+    refetchQueries: [{query: POSTS}, {query:USER_POST}] 
+  })
   const [postText, setPostText] = useState('')
   const [isPosting, setIsPosting] = useState(false)
   
@@ -21,9 +34,17 @@ const CreatePostScreen = () => {
   const isOverLimit = charactersLeft < 0
   const canPost = postText.trim().length > 0 && !isOverLimit
 
+
   const handlePost = async () => {
     if (!canPost) return
-    
+    createPost({variables:
+      {
+        newPost: {
+        content: postText,
+        imgUrl: null,
+        tags: null
+  }}
+    })
     setIsPosting(true)
     
     // Simulate posting delay
@@ -33,6 +54,7 @@ const CreatePostScreen = () => {
         { text: 'OK', onPress: () => setPostText('') }
       ])
     }, 1000)
+    
   }
 
   const getCharacterCountColor = () => {
@@ -45,7 +67,8 @@ const CreatePostScreen = () => {
     const progress = postText.length / MAX_CHARACTERS
     return Math.min(progress, 1)
   }
-
+  if(loading) return <View><Text>loading...</Text></View>
+  
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
@@ -71,7 +94,7 @@ const CreatePostScreen = () => {
         {/* User Info */}
         <View style={styles.userSection}>
           <View style={styles.profileImage}>
-            <Text style={styles.profileInitial}>Y</Text>
+            <Text style={styles.profileInitial}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
           </View>
           
           <View style={styles.inputSection}>
@@ -112,6 +135,7 @@ const CreatePostScreen = () => {
               <TouchableOpacity style={styles.mediaButton}>
                 <Ionicons name="location-outline" size={20} color="#1d9bf0" />
               </TouchableOpacity>
+              {error && <Text style={{color: "red"}}>{error?.message}</Text>}
             </View>
           </View>
         </View>
