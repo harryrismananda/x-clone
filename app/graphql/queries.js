@@ -118,8 +118,8 @@ query SearchUser($query: String) {
 `
 
 export const GET_USER_BY_ID = gql`
-query GetUserById($getUserByIdId: ID) {
-  getUserById(id: $getUserByIdId) {
+query GetUserById($userId: ID) {
+  getUserById(id: $userId) {
     _id
     email
     name

@@ -37,6 +37,7 @@ type Query {
   getPosts: [Post]
   getPostById(id: ID): Post
   getUserPost: [Post]
+  getPostByAuthorId(authorId: ID): [Post] 
 }
 
 input PostInput {
@@ -85,6 +86,12 @@ export const postResolver = {
       // console.log(posts[0].author);
       return posts;
     },
+    getPostByAuthorId: async (_, args, contextValue) => {
+      const user = await contextValue.authN()
+      const posts = await Post.getUserPost(args.authorId);
+      // console.log(posts[0].author);
+      return posts;
+    }
   },
   Mutation: {
     createPost: async (_, args, contextValue) => {

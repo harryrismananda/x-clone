@@ -20,15 +20,17 @@ export default class Follow {
     return follows
   }
 
-  static async getFollowByFollowerId(id){
+  static async getFollowByFollowerId(followerId, followingId){
     const collection = this.getCollection()
-    const follow = await collection.findOne({followerId: id})
+    const follow = await collection.findOne({followerId,
+     followingId
+    })
     return follow
   }
 
-  static async unfollow(id){
+  static async unfollow(followerId, followingId){
     const collection = this.getCollection()
-    await collection.deleteOne({followerId: id})
+    await collection.deleteOne({followerId, followingId})
     return "Unfollowed successfully"
   }
   

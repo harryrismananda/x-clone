@@ -109,11 +109,18 @@ const HomeScreen = () => {
               <View style={styles.tweetLayout}>
                 {/* Left Side - Profile Image */}
                 <View style={styles.profileSection}>
+                  <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate("ProfileScreen", {userId: item.authorId})
+                  }}
+                  > 
                   <View style={styles.profileImage}>
                     <Text style={styles.profileInitial}>
                       {item.author.name[0].toUpperCase()}
                     </Text>
                   </View>
+
+                  </TouchableOpacity>
                 </View>
 
                 {/* Right Side - Everything Else */}

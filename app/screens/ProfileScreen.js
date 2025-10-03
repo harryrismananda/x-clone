@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -10,27 +10,55 @@ import {
   Dimensions 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useMutation, useQuery } from '@apollo/client/react'
+import { GET_USER_BY_ID } from '../graphql/queries'
+import { FOLLOW, UNFOLLOW } from '../graphql/mutations'
+import ProfileContext from '../contexts/ProfileContext'
+import { useNavigation } from '@react-navigation/native'
 
 const { width } = Dimensions.get('window')
 
-const ProfileScreen = () => {
+const ProfileScreen = ({route}) => {
+  const {userId} = route.params
+  const navigation = useNavigation()
+  const profileData = useContext(ProfileContext)
+  const {data, loading, error} = useQuery(GET_USER_BY_ID, {variables: {userId}})
+  const [follow, {loading: followLoading}] = useMutation(FOLLOW, {
+    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}]
+  })
+  const [unfollow, {loading: unfollowLoading}] = useMutation(UNFOLLOW, {
+    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}]
+  })
   const [activeTab, setActiveTab] = useState('posts')
-  const [isFollowing, setIsFollowing] = useState(false)
+  
+  // Check if current user is following this profile
+  const isFollowing = data?.getUserById?.followersData?.some(
+    follower => follower._id === profileData.getUserProfile?._id
+  ) || false
 
-  // Mock user data
-  const user = {
-    username: 'johndoe',
-    handle: '@johndoe',
-    bio: 'Full-stack developer passionate about React Native and mobile development. Building the future one app at a time 🚀',
-    location: 'San Francisco, CA',
-    website: 'johndoe.dev',
-    joinDate: 'Joined October 2020',
-    following: 387,
-    followers: 1247,
-    posts: 423
+  console.log(data);
+
+  const handleFollow = async () => {
+    try {
+      await follow({
+        variables: {followingId: data.getUserById._id}
+      })
+    } catch (error) {
+      console.error('Error following user:', error)
+    }
   }
 
-  // Mock posts data
+  const handleUnfollow = async () => {
+    try {
+      await unfollow({
+        variables: {followingId: data.getUserById._id}
+      })
+    } catch (error) {
+      console.error('Error unfollowing user:', error)
+    }
+  }
+
+
   const posts = [
     {
       id: 1,
@@ -118,13 +146,32 @@ const ProfileScreen = () => {
     }
   }
 
+
+  if (loading) return <View><Text>loading...</Text></View>
+  if (error) return <View><Text>error...</Text></View>
+
+  const user = {
+    username: data.getUserById.username,
+    name: data.getUserById.name,
+    handle: `@${data.getUserById.username}`,
+    bio: 'React Native Developer | Coffee Lover | Tech Enthusiast ☕️✨',
+    location: 'Jakarta, Indonesia',
+    website: 'harryrismananda.site',
+    joinDate: 'March 2020',
+    following: data.getUserById.followingData.length,
+    followers: data.getUserById.followersData.length,
+  }
+  const selfCheck = profileData.getUserProfile?._id === data.getUserById?._id
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
       
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton}>
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
           <Ionicons name="arrow-back" size={24} color="#ffffff" />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
@@ -160,14 +207,17 @@ const ProfileScreen = () => {
             <TouchableOpacity style={styles.iconButton}>
               <Ionicons name="notifications-outline" size={20} color="#ffffff" />
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.followButton, isFollowing && styles.followingButton]}
-              onPress={() => setIsFollowing(!isFollowing)}
-            >
-              <Text style={[styles.followButtonText, isFollowing && styles.followingButtonText]}>
-                {isFollowing ? 'Following' : 'Follow'}
-              </Text>
-            </TouchableOpacity>
+            {!selfCheck && (
+              <TouchableOpacity 
+                style={[styles.followButton, isFollowing && styles.followingButton]}
+                onPress={isFollowing ? handleUnfollow : handleFollow}
+                disabled={followLoading || unfollowLoading}
+              >
+                <Text style={[styles.followButtonText, isFollowing && styles.followingButtonText]}>
+                  {followLoading || unfollowLoading ? 'Loading...' : (isFollowing ? 'Following' : 'Follow')}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {/* User Info */}

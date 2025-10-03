@@ -32,9 +32,11 @@ export const followResolver= {
     createFollow: async (_, args, contextValue) => {
       const user = await contextValue.authN()
       const followerId = user._id
-      const follow = await Follow.getFollowByFollowerId(followerId)
-      if (follow) throw new Error("You already followed this person!")
       const followingId = new ObjectId(args.followingId)
+      const follow = await Follow.getFollowByFollowerId(followerId, followingId)
+      // console.log(followerId, "<<<FOLLOWER")
+      // console.log(followingId, "<<<FOLLOWING")
+      if (follow) throw new Error("You already followed this person!")
       const createdAt = new Date()
       const updatedAt = new Date()
       const payload = {followerId, followingId, createdAt, updatedAt}
@@ -44,9 +46,10 @@ export const followResolver= {
     unfollow: async (_, args, contextValue) => {
       const user = await contextValue.authN()
       const followerId = user._id
-      const follow = await Follow.getFollowByFollowerId(followerId)
+      const followingId = new ObjectId(args.followingId)
+      const follow = await Follow.getFollowByFollowerId(followerId, followingId)
       if (!follow) throw new Error("You haven't followed this person!")
-      const message = await Follow.unfollow(followerId)
+      const message = await Follow.unfollow(followerId, followingId)
       return message
     }
   }
