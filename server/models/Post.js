@@ -112,7 +112,8 @@ static async getUserPost(id) {
         as: 'author'
       }
     },
-    { $unwind: { path: '$author' } }
+    { $unwind: { path: '$author' } },
+    { $sort: { createdAt: -1 } }
   ],
   { maxTimeMS: 60000, allowDiskUse: true }
 ).toArray();

@@ -13,7 +13,7 @@ import { GET_USER_BY_ID } from '../graphql/queries'
 import { useNavigation } from '@react-navigation/native'
 
 const FollowerScreen = ({ route }) => {
-  console.log(route.params, "<<<< FOLLOWER")
+  // console.log(route.params, "<<<< FOLLOWER")
   const { userId } = route.params
   const navigation = useNavigation()
   const { data, loading, error } = useQuery(GET_USER_BY_ID, {
@@ -59,59 +59,26 @@ const FollowerScreen = ({ route }) => {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons name="arrow-back" size={24} color="#ffffff" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Followers</Text>
-        </View>
+      <View style={styles.container}>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>Loading followers...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     )
   }
 
   if (error) {
     return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons name="arrow-back" size={24} color="#ffffff" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Followers</Text>
-        </View>
+      <View style={styles.container}>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Error loading followers</Text>
         </View>
-      </SafeAreaView>
+      </View>
     )
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" />
-      
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back" size={24} color="#ffffff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Followers</Text>
-      </View>
-
+    <View style={styles.container}>
       {/* Followers List */}
       {followers.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -126,7 +93,7 @@ const FollowerScreen = ({ route }) => {
           contentContainerStyle={styles.listContainer}
         />
       )}
-    </SafeAreaView>
+    </View>
   )
 }
 
@@ -137,22 +104,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000000',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#2f3336',
-  },
-  backButton: {
-    marginRight: 20,
-  },
-  headerTitle: {
-    color: '#ffffff',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
+
   listContainer: {
     paddingTop: 8,
   },
