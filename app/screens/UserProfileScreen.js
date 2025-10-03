@@ -1,73 +1,73 @@
-import { useContext, useState } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  ScrollView, 
-  TouchableOpacity, 
+import { useContext, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  TouchableOpacity,
   StatusBar,
   Dimensions,
-  FlatList 
-} from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
-import { useQuery, useMutation } from '@apollo/client/react'
-import ProfileContext from '../contexts/ProfileContext'
-import { useNavigation } from '@react-navigation/native'
-import { USER_POST } from '../graphql/queries'
-import { LIKE, UNLIKE } from '../graphql/mutations'
-import { formatTimeAgo } from '../helpers/helper'
+  FlatList,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useQuery, useMutation } from "@apollo/client/react";
+import ProfileContext from "../contexts/ProfileContext";
+import { useNavigation } from "@react-navigation/native";
+import { USER_POST } from "../graphql/queries";
+import { LIKE, UNLIKE } from "../graphql/mutations";
+import { formatTimeAgo } from "../helpers/helper";
 
-const { width } = Dimensions.get('window')
-
-
+const { width } = Dimensions.get("window");
 
 const UserProfileScreen = () => {
-  const {data, loading, error} = useQuery(USER_POST);
-  const profileData = useContext(ProfileContext)
-  const navigation = useNavigation()
+  const { data, loading, error } = useQuery(USER_POST);
+  const profileData = useContext(ProfileContext);
+  const navigation = useNavigation();
   const [like] = useMutation(LIKE, {
-    refetchQueries: [{query: USER_POST}]
-  })
+    refetchQueries: [{ query: USER_POST }],
+  });
   const [unlike] = useMutation(UNLIKE, {
-    refetchQueries: [{query: USER_POST}]
-  })
-  const [activeTab, setActiveTab] = useState('posts')
-  const [isFollowing, setIsFollowing] = useState(false)
-
-
+    refetchQueries: [{ query: USER_POST }],
+  });
+  const [activeTab, setActiveTab] = useState("posts");
+  const [isFollowing, setIsFollowing] = useState(false);
 
   const user = {
     username: profileData.getUserProfile?.username,
     name: profileData.getUserProfile?.name,
     handle: `@${profileData.getUserProfile?.username}`,
-    bio: 'React Native Developer | Coffee Lover | Tech Enthusiast ☕️✨',
-    location: 'Jakarta, Indonesia',
-    website: 'harryrismananda.site',
-    joinDate: 'March 2020',
+    bio: "React Native Developer | Coffee Lover | Tech Enthusiast ☕️✨",
+    location: "Jakarta, Indonesia",
+    website: "harryrismananda.site",
+    joinDate: "March 2020",
     following: profileData.getUserProfile?.followingData.length,
     followers: profileData.getUserProfile?.followersData.length,
-  }
+  };
 
   // Use real posts data from GraphQL query
-  const posts = data?.getUserPost || []
+  const posts = data?.getUserPost || [];
 
   const isPostLiked = (post) => {
-    return post.likes?.some(like => like.username === profileData.getUserProfile?.username) || false
-  }
+    return (
+      post.likes?.some(
+        (like) => like.username === profileData.getUserProfile?.username
+      ) || false
+    );
+  };
 
   const handleLikeToggle = async (post, e) => {
-    e.stopPropagation()
+    e.stopPropagation();
     try {
       if (isPostLiked(post)) {
-        await unlike({ variables: { postId: post._id } })
+        await unlike({ variables: { postId: post._id } });
       } else {
-        await like({ variables: { postId: post._id } })
+        await like({ variables: { postId: post._id } });
       }
     } catch (error) {
-      console.error('Error toggling like:', error)
+      console.error("Error toggling like:", error);
     }
-  }
+  };
 
   const renderPost = ({ item }) => (
     <View style={styles.postContainer}>
@@ -85,8 +85,14 @@ const UserProfileScreen = () => {
         <TouchableOpacity
           style={styles.contentSection}
           onPress={() => {
-            navigation.navigate("PostDetailScreen", {
-              postId: item._id,
+            navigation.navigate("OuterTab", {
+              screen: "HomeNav",
+              params: {
+                screen: "PostDetail",
+                params: {
+                  postId: item._id,
+                },
+              },
             });
           }}
           activeOpacity={0.95}
@@ -95,27 +101,21 @@ const UserProfileScreen = () => {
           <View style={styles.postHeader}>
             <View style={styles.postInfo}>
               <View style={styles.userInfo}>
-                <Text style={styles.username}>
-                  {item.author.username}
-                </Text>
+                <Text style={styles.username}>{item.author.username}</Text>
                 <Text style={styles.handle}>@{item.author.username}</Text>
                 <Text style={styles.time}>·</Text>
                 <Text style={styles.time}>{formatTimeAgo(item.createdAt)}</Text>
               </View>
             </View>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.moreButton}
               onPress={(e) => {
                 e.stopPropagation();
                 // Handle more actions
               }}
             >
-              <Ionicons
-                name="ellipsis-horizontal"
-                size={16}
-                color="#71767b"
-              />
+              <Ionicons name="ellipsis-horizontal" size={16} color="#71767b" />
             </TouchableOpacity>
           </View>
 
@@ -126,18 +126,18 @@ const UserProfileScreen = () => {
 
           {/* Action Buttons */}
           <View style={styles.postActions}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.actionButton}
               onPress={(e) => {
                 e.stopPropagation();
-                navigation.navigate("AddCommentScreen", { postId: item._id })
+                navigation.navigate("AddCommentScreen", { postId: item._id });
               }}
             >
               <Ionicons name="chatbubble-outline" size={16} color="#71767b" />
               <Text style={styles.actionCount}>{item.comments.length}</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.actionButton}
               onPress={(e) => {
                 e.stopPropagation();
@@ -147,20 +147,20 @@ const UserProfileScreen = () => {
               <Ionicons name="repeat-outline" size={16} color="#71767b" />
               <Text style={styles.actionCount}>0</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.actionButton}
               onPress={(e) => handleLikeToggle(item, e)}
             >
-              <Ionicons 
-                name={isPostLiked(item) ? "heart" : "heart-outline"} 
-                size={16} 
-                color={isPostLiked(item) ? "#f91880" : "#71767b"} 
+              <Ionicons
+                name={isPostLiked(item) ? "heart" : "heart-outline"}
+                size={16}
+                color={isPostLiked(item) ? "#f91880" : "#71767b"}
               />
               <Text style={styles.actionCount}>{item.likes.length}</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.actionButton}
               onPress={(e) => {
                 e.stopPropagation();
@@ -173,27 +173,27 @@ const UserProfileScreen = () => {
         </TouchableOpacity>
       </View>
     </View>
-  )
+  );
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'posts':
+      case "posts":
         if (loading) {
           return (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateText}>Loading posts...</Text>
             </View>
-          )
+          );
         }
-        
+
         if (posts.length === 0) {
           return (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateText}>No posts yet</Text>
             </View>
-          )
+          );
         }
-        
+
         return (
           <FlatList
             data={posts}
@@ -202,37 +202,37 @@ const UserProfileScreen = () => {
             showsVerticalScrollIndicator={false}
             scrollEnabled={false}
           />
-        )
-      case 'replies':
+        );
+      case "replies":
         return (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>No replies yet</Text>
           </View>
-        )
-      case 'media':
+        );
+      case "media":
         return (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>No media yet</Text>
           </View>
-        )
-      case 'likes':
+        );
+      case "likes":
         return (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>No likes yet</Text>
           </View>
-        )
+        );
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
-      
+
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
@@ -256,7 +256,9 @@ const UserProfileScreen = () => {
           {/* Profile Image */}
           <View style={styles.profileImageContainer}>
             <View style={styles.profileImage}>
-              <Text style={styles.profileInitial}>{user.username[0].toUpperCase()}</Text>
+              <Text style={styles.profileInitial}>
+                {user.username[0].toUpperCase()}
+              </Text>
             </View>
           </View>
 
@@ -269,7 +271,11 @@ const UserProfileScreen = () => {
               <Ionicons name="mail-outline" size={20} color="#ffffff" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconButton}>
-              <Ionicons name="notifications-outline" size={20} color="#ffffff" />
+              <Ionicons
+                name="notifications-outline"
+                size={20}
+                color="#ffffff"
+              />
             </TouchableOpacity>
           </View>
 
@@ -300,12 +306,42 @@ const UserProfileScreen = () => {
 
           {/* Stats */}
           <View style={styles.statsContainer}>
-            <TouchableOpacity style={styles.statItem}>
-              <Text style={styles.statNumber}>{user.following.toLocaleString()}</Text>
+            <TouchableOpacity style={styles.statItem}
+            onPress={() => {
+              navigation.navigate("OuterTab", {
+                screen: "HomeNav",
+                params: {
+                  screen: "FollowNavigator", 
+                  params:{
+                    screen:"Following",
+                  },
+                  userId: profileData.getUserProfile._id
+                }
+              });
+            }}
+            >
+              <Text style={styles.statNumber}>
+                {user.following.toLocaleString()}
+              </Text>
               <Text style={styles.statLabel}>Following</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.statItem}>
-              <Text style={styles.statNumber}>{user.followers.toLocaleString()}</Text>
+            <TouchableOpacity style={styles.statItem}
+            onPress={() => {
+              navigation.navigate("OuterTab", {
+                screen: "HomeNav",
+                params: {
+                  screen: "FollowNavigator", 
+                  params:{
+                    screen:"Followers",
+                  },
+                  userId: profileData.getUserProfile._id
+                }
+              });
+            }}
+            >
+              <Text style={styles.statNumber}>
+                {user.followers.toLocaleString()}
+              </Text>
               <Text style={styles.statLabel}>Followers</Text>
             </TouchableOpacity>
           </View>
@@ -313,13 +349,18 @@ const UserProfileScreen = () => {
 
         {/* Tabs */}
         <View style={styles.tabsContainer}>
-          {['posts', 'replies', 'media', 'likes'].map((tab) => (
+          {["posts", "replies", "media", "likes"].map((tab) => (
             <TouchableOpacity
               key={tab}
               style={[styles.tab, activeTab === tab && styles.activeTab]}
               onPress={() => setActiveTab(tab)}
             >
-              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
+              <Text
+                style={[
+                  styles.tabText,
+                  activeTab === tab && styles.activeTabText,
+                ]}
+              >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </Text>
             </TouchableOpacity>
@@ -327,37 +368,35 @@ const UserProfileScreen = () => {
         </View>
 
         {/* Tab Content */}
-        <View style={styles.tabContent}>
-          {renderTabContent()}
-        </View>
+        <View style={styles.tabContent}>{renderTabContent()}</View>
       </ScrollView>
 
       {/* Floating Action Button */}
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => navigation.navigate('CreatePostScreen')}
+        onPress={() => navigation.navigate("CreatePostScreen")}
         activeOpacity={0.8}
       >
         <Ionicons name="add" size={24} color="#ffffff" />
       </TouchableOpacity>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default UserProfileScreen
+export default UserProfileScreen;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: "#000000",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#2f3336',
+    borderBottomColor: "#2f3336",
   },
   backButton: {
     marginRight: 20,
@@ -366,12 +405,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   headerSubtitle: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 13,
   },
   moreButton: {
@@ -382,7 +421,7 @@ const styles = StyleSheet.create({
   },
   coverImage: {
     height: 200,
-    backgroundColor: '#333639',
+    backgroundColor: "#333639",
   },
   profileSection: {
     paddingHorizontal: 16,
@@ -395,21 +434,21 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: '#1d9bf0',
+    backgroundColor: "#1d9bf0",
     borderWidth: 4,
-    borderColor: '#000000',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderColor: "#000000",
+    justifyContent: "center",
+    alignItems: "center",
   },
   profileInitial: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   actionButtons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
     marginBottom: 12,
   },
   iconButton: {
@@ -417,46 +456,46 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     borderWidth: 1,
-    borderColor: '#536471',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderColor: "#536471",
+    justifyContent: "center",
+    alignItems: "center",
     marginLeft: 8,
   },
   followButton: {
-    backgroundColor: '#ffffff',
+    backgroundColor: "#ffffff",
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 6,
     marginLeft: 8,
   },
   followingButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     borderWidth: 1,
-    borderColor: '#536471',
+    borderColor: "#536471",
   },
   followButtonText: {
-    color: '#000000',
+    color: "#000000",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   followingButtonText: {
-    color: '#ffffff',
+    color: "#ffffff",
   },
   userInfo: {
     marginBottom: 12,
   },
   displayName: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 20,
-    fontWeight: 'bold',
-    marginRight: 10
+    fontWeight: "bold",
+    marginRight: 10,
   },
   handle: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
   },
   bio: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 15,
     lineHeight: 20,
     marginBottom: 12,
@@ -465,61 +504,61 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   detailItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 4,
   },
   detailText: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
     marginLeft: 4,
   },
   linkText: {
-    color: '#1d9bf0',
+    color: "#1d9bf0",
     fontSize: 15,
     marginLeft: 4,
   },
   statsContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 16,
   },
   statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginRight: 20,
   },
   statNumber: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginRight: 4,
   },
   statLabel: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
   },
   tabsContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     borderBottomWidth: 0.5,
-    borderBottomColor: '#2f3336',
+    borderBottomColor: "#2f3336",
   },
   tab: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 16,
   },
   activeTab: {
     borderBottomWidth: 2,
-    borderBottomColor: '#1d9bf0',
+    borderBottomColor: "#1d9bf0",
   },
   tabText: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   activeTabText: {
-    color: '#ffffff',
-    fontWeight: 'bold',
+    color: "#ffffff",
+    fontWeight: "bold",
   },
   tabContent: {
     paddingTop: 8,
@@ -528,10 +567,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#2f3336',
+    borderBottomColor: "#2f3336",
   },
   tweetLayout: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   profileSection: {
     marginRight: 12,
@@ -540,45 +579,45 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#1DA1F2',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#1DA1F2",
+    justifyContent: "center",
+    alignItems: "center",
   },
   postProfileInitial: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   contentSection: {
     flex: 1,
   },
   postHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 4,
   },
   postInfo: {
     flex: 1,
   },
   userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
   },
   username: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginRight: 4,
   },
   handle: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
     marginRight: 4,
   },
   time: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
     marginRight: 4,
   },
@@ -589,7 +628,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   postText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 15,
     lineHeight: 20,
   },
@@ -597,44 +636,44 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   postTime: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 15,
   },
   postActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginRight: 32,
     paddingTop: 4,
   },
   actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   actionCount: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 13,
     marginLeft: 8,
   },
   emptyState: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 40,
   },
   emptyStateText: {
-    color: '#71767b',
+    color: "#71767b",
     fontSize: 16,
   },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 20,
     right: 20,
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#1DA1F2',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#1DA1F2",
+    justifyContent: "center",
+    alignItems: "center",
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 4,
@@ -642,4 +681,4 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
   },
-})
+});

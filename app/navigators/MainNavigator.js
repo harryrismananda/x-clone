@@ -9,6 +9,7 @@ import { Text, View } from 'react-native';
 import ProfileContext from '../contexts/ProfileContext';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import { USER_PROFILE } from '../graphql/queries';
+import MainTabNavigator from './MainTabNavigator';
 
 const Stack = createNativeStackNavigator()
 
@@ -30,6 +31,7 @@ const MainNavigator = () => {
       <Stack.Screen name="UserProfileScreen" component={UserProfileScreen} options={{headerShown: false}} />
       <Stack.Screen name="PostDetailScreen" component={PostDetailScreen} options={{headerShown: false}} />
       <Stack.Screen name="AddCommentScreen" component={AddCommentScreen} options={{headerShown: false}} />
+      <Stack.Screen name="OuterTab" component={MainTabNavigator} options={{headerShown: false}} />
     </Stack.Navigator>
     </ProfileContext.Provider>
   )

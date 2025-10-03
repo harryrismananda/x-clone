@@ -5,17 +5,10 @@ import PostDetailScreen from '../screens/PostDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import HomeNavigator from './HomeNavigator';
 const Stack = createNativeStackNavigator()
 const Tab = createBottomTabNavigator();
 
-const HomeNav = () => {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="HomeScreen" component={HomeScreen} options={{headerShown: false}} />
-      {/* <Stack.Screen name="PostDetailScreen" component={PostDetailScreen} options={{headerShown: false}} /> */}
-    </Stack.Navigator>
-  )
-}
 
 const SearchNav = () => {
   return (
@@ -44,7 +37,7 @@ const MainTabNavigator = () => {
        {/* Buat navigasi untuk home -> post detail */}
       <Tab.Screen 
         name="HomeNav" 
-        component={HomeNav} 
+        component={HomeNavigator} 
         options={{
           headerShown: false,
           tabBarIcon: ({ color, focused }) => (

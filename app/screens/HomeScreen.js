@@ -20,37 +20,37 @@ import { POSTS } from "../graphql/queries";
 import { LIKE, UNLIKE } from "../graphql/mutations";
 import { formatTimeAgo } from "../helpers/helper";
 
-
-
 const HomeScreen = () => {
   const { data, loading, error } = useQuery(POSTS);
   // console.log(data && data)
-  const [like, {data:likeData, loading:likeLoading, error:likeError}] = useMutation(LIKE, {
-    refetchQueries: [{query: POSTS}] 
-  })
-  const [unlike, {data:unlikeData, loading:unlikeLoading, error:unlikeError}] = useMutation(UNLIKE, {
-    refetchQueries: [{query: POSTS}] 
-  })
-  const profileData = useContext(ProfileContext)
+  const [like, { data: likeData, loading: likeLoading, error: likeError }] =
+    useMutation(LIKE, {
+      refetchQueries: [{ query: POSTS }],
+    });
+  const [
+    unlike,
+    { data: unlikeData, loading: unlikeLoading, error: unlikeError },
+  ] = useMutation(UNLIKE, {
+    refetchQueries: [{ query: POSTS }],
+  });
+  const profileData = useContext(ProfileContext);
   // console.log(data);
   const navigation = useNavigation();
-  
+
   const handleLike = (postId) => {
-    like({variables:
-      {postId}
-    })
-  }
-  
+    like({ variables: { postId } });
+  };
+
   const handleUnlike = (postId) => {
-    unlike({variables:
-      {postId}
-    })
-  }
+    unlike({ variables: { postId } });
+  };
 
   // Check if current user has liked the post
   const isPostLiked = (post) => {
-    return post.likes.some(like => like.username === profileData.getUserProfile.username);
-  }
+    return post.likes.some(
+      (like) => like.username === profileData.getUserProfile.username
+    );
+  };
 
   // Handle like/unlike toggle
   const handleLikeToggle = (post) => {
@@ -59,10 +59,9 @@ const HomeScreen = () => {
     } else {
       handleLike(post._id);
     }
-  }
+  };
 
   // Format time from createdAt to relative time
-
 
   if (loading)
     return (
@@ -76,11 +75,11 @@ const HomeScreen = () => {
         <Text>error....</Text>
       </View>
     );
-    // console.log(new Date(data.getPosts[0].createdAt));
-    // console.log(data.getPosts[0].createdAt);
-    // data.getPosts.forEach(element => {
-    //   console.log(element.createdAt)
-    // });
+  // console.log(new Date(data.getPosts[0].createdAt));
+  // console.log(data.getPosts[0].createdAt);
+  // data.getPosts.forEach(element => {
+  //   console.log(element.createdAt)
+  // });
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
@@ -92,7 +91,9 @@ const HomeScreen = () => {
           onPress={() => navigation.openDrawer()}
         >
           <View style={styles.headerProfileImage}>
-            <Text style={styles.headerProfileInitial}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
+            <Text style={styles.headerProfileInitial}>
+              {profileData.getUserProfile.username[0].toUpperCase()}
+            </Text>
           </View>
         </TouchableOpacity>
         <View style={styles.logoContainer}>
@@ -110,16 +111,20 @@ const HomeScreen = () => {
                 {/* Left Side - Profile Image */}
                 <View style={styles.profileSection}>
                   <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate("ProfileScreen", {userId: item.authorId})
-                  }}
-                  > 
-                  <View style={styles.profileImage}>
-                    <Text style={styles.profileInitial}>
-                      {item.author.name[0].toUpperCase()}
-                    </Text>
-                  </View>
-
+                    onPress={() => {
+                      navigation.navigate("OuterTab", {
+                        screen:"HomeNav",
+                        params:{screen: "Profile",
+                          params:{userId: item.authorId}
+                        }
+                      });
+                    }}
+                  >
+                    <View style={styles.profileImage}>
+                      <Text style={styles.profileInitial}>
+                        {item.author.name[0].toUpperCase()}
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
 
@@ -127,8 +132,14 @@ const HomeScreen = () => {
                 <TouchableOpacity
                   style={styles.contentSection}
                   onPress={() => {
-                    navigation.navigate("PostDetailScreen", {
-                      postId: item._id,
+                    navigation.navigate("OuterTab", {
+                      screen: "HomeNav",
+                      params: {
+                        screen: "PostDetail",
+                        params: {
+                          postId: item._id,
+                        },
+                      },
                     });
                   }}
                   activeOpacity={0.95}
@@ -140,13 +151,17 @@ const HomeScreen = () => {
                         <Text style={styles.username}>
                           {item.author.username}
                         </Text>
-                        <Text style={styles.handle}>@{item.author.username}</Text>
+                        <Text style={styles.handle}>
+                          @{item.author.username}
+                        </Text>
                         <Text style={styles.time}>·</Text>
-                        <Text style={styles.time}>{formatTimeAgo(item.createdAt)}</Text>
+                        <Text style={styles.time}>
+                          {formatTimeAgo(item.createdAt)}
+                        </Text>
                       </View>
                     </View>
-                    
-                    <TouchableOpacity 
+
+                    <TouchableOpacity
                       style={styles.moreButton}
                       onPress={(e) => {
                         e.stopPropagation();
@@ -168,11 +183,13 @@ const HomeScreen = () => {
 
                   {/* Action Buttons */}
                   <View style={styles.tweetActions}>
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
-                        navigation.navigate("AddCommentScreen", {postId: item._id})
+                        navigation.navigate("AddCommentScreen", {
+                          postId: item._id,
+                        });
                       }}
                     >
                       <Ionicons
@@ -180,48 +197,60 @@ const HomeScreen = () => {
                         size={16}
                         color="#71767b"
                       />
-                      <Text style={styles.actionCount}>{item.comments.length}</Text>
+                      <Text style={styles.actionCount}>
+                        {item.comments.length}
+                      </Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
                         // Handle retweet action
                       }}
                     >
-                      <Ionicons name="repeat-outline" size={16} color="#71767b" />
+                      <Ionicons
+                        name="repeat-outline"
+                        size={16}
+                        color="#71767b"
+                      />
                       <Text style={styles.actionCount}>0</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
-                        handleLikeToggle(item)
+                        handleLikeToggle(item);
                       }}
                     >
-                      <Ionicons 
-                        name={isPostLiked(item) ? "heart" : "heart-outline"} 
-                        size={16} 
-                        color={isPostLiked(item) ? "#f91880" : "#71767b"} 
+                      <Ionicons
+                        name={isPostLiked(item) ? "heart" : "heart-outline"}
+                        size={16}
+                        color={isPostLiked(item) ? "#f91880" : "#71767b"}
                       />
-                      <Text style={[
-                        styles.actionCount,
-                        isPostLiked(item) && styles.likedCount
-                      ]}>
+                      <Text
+                        style={[
+                          styles.actionCount,
+                          isPostLiked(item) && styles.likedCount,
+                        ]}
+                      >
                         {item.likes.length}
                       </Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
                         // Handle share action
                       }}
                     >
-                      <Ionicons name="share-outline" size={16} color="#71767b" />
+                      <Ionicons
+                        name="share-outline"
+                        size={16}
+                        color="#71767b"
+                      />
                     </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
