@@ -12,50 +12,14 @@ import {
   FlatList,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { gql } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Ionicons } from "@expo/vector-icons";
 import { useContext } from "react";
 import ProfileContext from "../contexts/ProfileContext";
+import { POSTS } from "../graphql/queries";
+import { LIKE, UNLIKE } from "../graphql/mutations";
 
-const POSTS = gql`
-  query GetPosts {
-    getPosts {
-      _id
-      author {
-        username
-        _id
-        name
-      }
-      authorId
-      comments {
-        username
-        createdAt
-        content
-      }
-      content
-      createdAt
-      imgUrl
-      likes {
-        username
-      }
-      tags
-    }
-  }
-`;
 
-const LIKE = gql`
-mutation AddLike($postId: ID) {
-  addLike(postId: $postId)
-}
-`
-
-const UNLIKE = gql`
-mutation Unlike($postId: ID) {
-  unlike(postId: $postId)
-}`
-
-const { width } = Dimensions.get("window");
 
 const HomeScreen = () => {
   const { data, loading, error } = useQuery(POSTS);
@@ -150,6 +114,7 @@ const HomeScreen = () => {
         <Text>error....</Text>
       </View>
     );
+    console.log(data.getPosts[0].createdAt);
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />

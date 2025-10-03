@@ -15,15 +15,12 @@ import AuthContext from '../contexts/AuthContext';
 import * as SecureStore from "expo-secure-store"
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@apollo/client';
+import { LOGIN } from '../graphql/mutations';
 
 
 const { width, height } = Dimensions.get('window')
 
-const LOGIN = gql`
-mutation loginUser($user: LoginInput) {
-  loginUser(user: $user)
-}
-`
+
 
 const LoginScreen = () => {
   const {setIsLoggedIn} = useContext(AuthContext);

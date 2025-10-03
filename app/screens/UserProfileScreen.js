@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -11,35 +11,14 @@ import {
   FlatList 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { gql } from '@apollo/client'
 import { useQuery } from '@apollo/client/react'
 import ProfileContext from '../contexts/ProfileContext'
 import { useNavigation } from '@react-navigation/native'
+import { USER_POST } from '../graphql/queries'
 
 const { width } = Dimensions.get('window')
 
-const USER_POST = gql`
-query GetUserPost {
-  getUserPost {
-    _id
-    author {
-      name
-      username
-    }
-    comments {
-      username
-    }
-    content
-    createdAt
-    imgUrl
-    likes {
-      username
-    }
-    tags
-    authorId
-  }
-}
-`
+
 
 const UserProfileScreen = () => {
   const {data, loading, error} = useQuery(USER_POST);

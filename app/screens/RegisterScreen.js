@@ -13,14 +13,11 @@ import {
 } from 'react-native'
 import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
+import { REGISTER } from '../graphql/mutations';
 
 const { width, height } = Dimensions.get('window')
 
-const REGISTER = gql`
-mutation register($newUser: UserInput) {
-  registerUser(newUser: $newUser)
-}
-`
+
 
 
 const RegisterScreen = () => {

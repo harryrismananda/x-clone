@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -10,37 +10,15 @@ import {
   StatusBar 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { gql } from '@apollo/client'
 import { useQuery } from '@apollo/client/react'
+import { GET_POST_DETAIL } from '../graphql/queries'
+import ProfileContext from '../contexts/ProfileContext'
 
-const GET_POST_DETAIL=gql`
-query GetPostById($postId: ID) {
-  getPostById(id: $postId) {
-    _id
-    author {
-      _id
-      name
-      username
-    }
-    authorId
-    comments {
-      content
-      username
-    }
-    content
-    createdAt
-    imgUrl
-    likes {
-      username
-      createdAt
-    }
-    tags
-  }
-}
-`
+
 
 const PostDetailScreen = ({route}) => {
   const {postId} = route.params
+  const profileData = useContext(ProfileContext)
   const {data, loading, error} = useQuery(GET_POST_DETAIL, {
     variables: {postId}
   });
@@ -49,42 +27,6 @@ const PostDetailScreen = ({route}) => {
   const [liked, setLiked] = useState(false)
   const [retweeted, setRetweeted] = useState(false)
 
-  // Mock post data
-  const post = {
-    id: 1,
-    username: 'johndoe',
-    handle: '@johndoe',
-    time: '2h',
-    content: 'Just finished building an amazing React Native app! The development experience keeps getting better 🚀\n\nWhat are your favorite React Native libraries and tools?',
-    likes: 42,
-    retweets: 12,
-    comments: 8,
-    views: 1247
-  }
-
-  // Mock replies
-  const replies = [
-    {
-      id: 1,
-      username: 'techguru',
-      handle: '@techguru',
-      time: '1h',
-      content: 'Love React Native! My go-to stack includes Expo, React Navigation, and React Query. What about you?',
-      likes: 15,
-      retweets: 3,
-      comments: 2
-    },
-    {
-      id: 2,
-      username: 'mobileDev',
-      handle: '@mobileDev',
-      time: '45m',
-      content: 'Great question! I\'ve been using Reanimated 3 for animations and it\'s incredible. The performance is amazing.',
-      likes: 8,
-      retweets: 1,
-      comments: 1
-    }
-  ]
 
   const renderReply = (reply, index) => (
     <View key={index} style={styles.replyContainer}>
