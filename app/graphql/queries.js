@@ -101,16 +101,6 @@ query SearchUser($query: String) {
   searchUser(query: $query) {
     _id
     email
-    followersData {
-      _id
-      username
-      name
-    }
-    followingData {
-      _id
-      username
-      name
-    }
     name
     username
   }
@@ -134,6 +124,34 @@ query GetUserById($userId: ID) {
       name
       username
     }
+  }
+}
+`
+
+export const GET_POST_BY_AUTHOR_ID = gql`
+query GetPostByAuthorId($authorId: ID) {
+  getPostByAuthorId(authorId: $authorId) {
+    _id
+    author {
+      name
+      username
+      _id
+    }
+    comments {
+      content
+      username
+      createdAt
+    }
+    authorId
+    content
+    likes {
+      username
+      createdAt
+    }
+    createdAt
+    imgUrl
+    tags
+    updatedAt
   }
 }
 `

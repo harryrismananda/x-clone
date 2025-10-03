@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -10,6 +10,11 @@ import {
   StatusBar 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useLazyQuery } from '@apollo/client/react'
+import { SEARCH_USER } from '../graphql/queries'
+import { useNavigation } from '@react-navigation/native'
+
+
 
 const trendingData = [
   { id: 1, category: 'Technology', topic: 'React Native', posts: '125K posts' },
@@ -27,9 +32,22 @@ const recentSearches = [
   'UI/UX design trends'
 ]
 
+
 const SearchScreen = () => {
+  const navigation = useNavigation()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const [search, {data, loading, error}] = useLazyQuery(SEARCH_USER)
+  
+  // Execute search when query changes
+  const handleSearch = (query) => {
+    setSearchQuery(query)
+    if (query.trim().length > 0) {
+      search({
+        variables: { query: query.trim() }
+      })
+    }
+  }
 
   const renderTrendingItem = (item) => (
     <TouchableOpacity key={item.id} style={styles.trendingItem}>
@@ -54,6 +72,38 @@ const SearchScreen = () => {
     </TouchableOpacity>
   )
 
+ 
+  const renderUserResult = (user) => {
+    console.log('Rendering user:', user)
+    return (
+      <TouchableOpacity 
+        key={user._id}
+        style={styles.userResultItem}
+        onPress={() => {
+          console.log('TouchableOpacity pressed for user:', user._id)
+          navigation.navigate('ProfileScreen', { userId: user._id })
+        }}
+        activeOpacity={0.8}
+      >
+        <View style={styles.userAvatar}>
+          <Text style={styles.userInitial}>
+            {user.name ? user.name[0].toUpperCase() : user.username[0].toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.userInfo}>
+          <View style={styles.userNames}>
+            <Text style={styles.userName}>{user.name || user.username}</Text>
+            <Text style={styles.userHandle}>@{user.username}</Text>
+          </View>
+          <Text style={styles.userEmail}>{user.email}</Text>
+        </View>
+      </TouchableOpacity>
+    )
+  }
+  // console.log('Search data:', data)
+  // console.log('Search loading:', loading)
+  // console.log('Search error:', error)
+  
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
@@ -64,85 +114,72 @@ const SearchScreen = () => {
           <Ionicons name="search" size={20} color="#71767b" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search"
+            placeholder="Search people"
             placeholderTextColor="#71767b"
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={handleSearch}
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setIsSearchFocused(false)}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
+            <TouchableOpacity onPress={() => handleSearch('')}>
               <Ionicons name="close-circle" size={20} color="#71767b" />
             </TouchableOpacity>
           )}
         </View>
         {isSearchFocused && (
-          <TouchableOpacity style={styles.cancelButton}>
-            <Text style={styles.cancelText}>Cancel</Text>
+          <TouchableOpacity 
+            style={styles.searchButton}
+            onPress={() => {
+              if (searchQuery.trim().length > 0) {
+                search({
+                  variables: { query: searchQuery.trim() }
+                })
+              }
+            }}
+          >
+            <Text style={styles.searchButtonText}>Search</Text>
           </TouchableOpacity>
         )}
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Recent Searches - Show when search is focused but no query */}
-        {isSearchFocused && searchQuery.length === 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Recent</Text>
-              <TouchableOpacity>
-                <Text style={styles.clearAllText}>Clear all</Text>
-              </TouchableOpacity>
+        {/* Search Results - Always show */}
+        <View style={styles.section}>
+          {loading && (
+            <View style={styles.loadingContainer}>
+              <Text style={styles.loadingText}>Searching...</Text>
             </View>
-            {recentSearches.map(renderRecentSearch)}
-          </View>
-        )}
-
-        {/* Trending Section - Show when not searching */}
-        {!isSearchFocused && (
-          <>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Trends for you</Text>
-              {trendingData.map(renderTrendingItem)}
+          )}
+          
+          {error && (
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>Something went wrong</Text>
+              <Text style={styles.errorSubtext}>Please try again</Text>
             </View>
-
-            {/* What's Happening Section */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>What's happening</Text>
-              
-              <TouchableOpacity style={styles.newsItem}>
-                <View style={styles.newsContent}>
-                  <Text style={styles.newsCategory}>Technology · Trending</Text>
-                  <Text style={styles.newsTitle}>React Native 0.74 Released</Text>
-                  <Text style={styles.newsPosts}>Trending with React, Mobile Development</Text>
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.newsItem}>
-                <View style={styles.newsContent}>
-                  <Text style={styles.newsCategory}>Programming · 2 hours ago</Text>
-                  <Text style={styles.newsTitle}>JavaScript Performance Tips</Text>
-                  <Text style={styles.newsPosts}>15.2K posts</Text>
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.showMoreButton}>
-                <Text style={styles.showMoreText}>Show more</Text>
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
-
-        {/* Search Results - Show when there's a query */}
-        {searchQuery.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Search results for "{searchQuery}"</Text>
+          )}
+          
+          {!loading && !error && data && data.searchUser && data.searchUser.length > 0 && (
+            <>
+              <Text style={styles.sectionTitle}>People</Text>
+              {data.searchUser.map(renderUserResult)}
+            </>
+          )}
+          
+          {!loading && !error && searchQuery.length > 0 && data && data.searchUser && data.searchUser.length === 0 && (
             <View style={styles.noResults}>
-              <Text style={styles.noResultsText}>No results found</Text>
-              <Text style={styles.noResultsSubtext}>Try searching for something else</Text>
+              <Text style={styles.noResultsText}>No people found for "{searchQuery}"</Text>
+              <Text style={styles.noResultsSubtext}>Try searching for a different name or username</Text>
             </View>
-          </View>
-        )}
+          )}
+          
+          {!loading && !error && searchQuery.length === 0 && (
+            <View style={styles.noResults}>
+              <Text style={styles.noResultsText}>Search for people</Text>
+              <Text style={styles.noResultsSubtext}>Enter a name or username to find users</Text>
+            </View>
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   )
@@ -185,12 +222,13 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 16,
   },
-  cancelButton: {
+  searchButton: {
     marginLeft: 12,
   },
-  cancelText: {
+  searchButtonText: {
     color: '#1d9bf0',
     fontSize: 16,
+    fontWeight: '600',
   },
   content: {
     flex: 1,
@@ -305,5 +343,100 @@ const styles = StyleSheet.create({
   noResultsSubtext: {
     color: '#71767b',
     fontSize: 15,
+  },
+  loadingContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  loadingText: {
+    color: '#71767b',
+    fontSize: 16,
+  },
+  errorContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  errorText: {
+    color: '#ff6b6b',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  errorSubtext: {
+    color: '#71767b',
+    fontSize: 14,
+  },
+  userResultItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#2f3336',
+    backgroundColor: '#000000',
+  },
+  userAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#1d9bf0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  userInitial: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  userInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  userNames: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  userName: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginRight: 4,
+  },
+  userHandle: {
+    color: '#71767b',
+    fontSize: 15,
+  },
+  userBio: {
+    color: '#ffffff',
+    fontSize: 14,
+    lineHeight: 18,
+    marginTop: 2,
+  },
+  userEmail: {
+    color: '#71767b',
+    fontSize: 14,
+    marginTop: 2,
+  },
+  userTouchable: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flex: 1,
+    paddingVertical: 4,
+  },
+  followContainer: {
+    justifyContent: 'center',
+  },
+  followButtonSmall: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+  },
+  followButtonSmallText: {
+    color: '#000000',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 })

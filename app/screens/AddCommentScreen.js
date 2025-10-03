@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { 
   StyleSheet, 
@@ -11,9 +11,24 @@ import {
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
+import { useMutation, useQuery } from '@apollo/client/react'
+import { COMMENT } from '../graphql/mutations'
+import { GET_POST_DETAIL } from '../graphql/queries'
+import ProfileContext from '../contexts/ProfileContext'
 
-const AddCommentScreen = () => {
+const AddCommentScreen = ({route}) => {
+  const profileData = useContext(ProfileContext)
   const navigation = useNavigation()
+  const {postId} = route.params || {}
+  const {data: postData, loading:postLoading, error:postError} = useQuery(GET_POST_DETAIL, {
+    variables: {postId}
+  });
+  const [addComment, {data, loading, error}] = useMutation(COMMENT, {
+    refetchQueries: [{query: GET_POST_DETAIL, variables: {postId}}],
+    onCompleted: () => {
+      navigation.goBack()
+    }
+  })
   const [commentText, setCommentText] = useState('')
   const [isPosting, setIsPosting] = useState(false)
   
@@ -23,15 +38,24 @@ const AddCommentScreen = () => {
   const canPost = commentText.trim().length > 0 && !isOverLimit
 
   const handlePost = async () => {
-    if (!canPost) return
+    if (!canPost || !postId) return
     
     setIsPosting(true)
     
-    // Simulate posting delay
-    setTimeout(() => {
+    try {
+      await addComment({
+        variables: {
+          newComment: {
+            postId: postId,
+            content: commentText.trim()
+          }
+        }
+      })
+      setCommentText('')
+    } catch (error) {
+      console.error('Error adding comment:', error)
       setIsPosting(false)
-      navigation.goBack()
-    }, 1000)
+    }
   }
 
   const getCharacterCountColor = () => {
@@ -45,12 +69,34 @@ const AddCommentScreen = () => {
     return Math.min(progress, 1)
   }
 
-  // Mock original post data
-  const originalPost = {
-    username: 'johndoe',
-    handle: '@johndoe',
-    time: '2h',
-    content: 'Just finished building an amazing React Native app! The development experience keeps getting better 🚀'
+  // Use real post data from GraphQL query
+  const originalPost = postData?.getPostById ? {
+    username: postData.getPostById.author.username,
+    handle: `@${postData.getPostById.author.username}`,
+    time: new Date(postData.getPostById.createdAt).toLocaleDateString(),
+    content: postData.getPostById.content
+  } : null
+
+  if (postLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+          <Text style={{color: '#ffffff'}}>Loading post...</Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
+  if (!originalPost) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+          <Text style={{color: '#ffffff'}}>Post not found</Text>
+        </View>
+      </SafeAreaView>
+    )
   }
 
   return (
@@ -103,7 +149,7 @@ const AddCommentScreen = () => {
         {/* Reply Section */}
         <View style={styles.replySection}>
           <View style={styles.profileImageSmall}>
-            <Text style={styles.profileInitialSmall}>Y</Text>
+            <Text style={styles.profileInitialSmall}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
           </View>
           
           <View style={styles.inputSection}>

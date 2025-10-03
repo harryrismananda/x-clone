@@ -7,14 +7,16 @@ import {
   ScrollView, 
   TouchableOpacity, 
   StatusBar,
-  Dimensions 
+  Dimensions,
+  FlatList 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useMutation, useQuery } from '@apollo/client/react'
-import { GET_USER_BY_ID } from '../graphql/queries'
-import { FOLLOW, UNFOLLOW } from '../graphql/mutations'
+import { GET_USER_BY_ID, USER_PROFILE, GET_POST_BY_AUTHOR_ID } from '../graphql/queries'
+import { FOLLOW, UNFOLLOW, LIKE, UNLIKE } from '../graphql/mutations'
 import ProfileContext from '../contexts/ProfileContext'
 import { useNavigation } from '@react-navigation/native'
+import { formatTimeAgo } from '../helpers/helper'
 
 const { width } = Dimensions.get('window')
 
@@ -23,11 +25,18 @@ const ProfileScreen = ({route}) => {
   const navigation = useNavigation()
   const profileData = useContext(ProfileContext)
   const {data, loading, error} = useQuery(GET_USER_BY_ID, {variables: {userId}})
+  const {data: postsData, loading: postsLoading, error: postsError} = useQuery(GET_POST_BY_AUTHOR_ID, {variables: {authorId: userId}})
   const [follow, {loading: followLoading}] = useMutation(FOLLOW, {
-    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}]
+    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}, {query: USER_PROFILE}]
   })
   const [unfollow, {loading: unfollowLoading}] = useMutation(UNFOLLOW, {
-    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}]
+    refetchQueries: [{query: GET_USER_BY_ID, variables: {userId}}, {query: USER_PROFILE} ]
+  })
+  const [like] = useMutation(LIKE, {
+    refetchQueries: [{query: GET_POST_BY_AUTHOR_ID, variables: {authorId: userId}}]
+  })
+  const [unlike] = useMutation(UNLIKE, {
+    refetchQueries: [{query: GET_POST_BY_AUTHOR_ID, variables: {authorId: userId}}]
   })
   const [activeTab, setActiveTab] = useState('posts')
   
@@ -58,62 +67,128 @@ const ProfileScreen = ({route}) => {
     }
   }
 
+  const isPostLiked = (post) => {
+    return post.likes?.some(like => like.username === profileData.getUserProfile?.username) || false
+  }
 
-  const posts = [
-    {
-      id: 1,
-      content: 'Just shipped a new feature in our React Native app! The team worked really hard on this one. Excited to see how users respond 🎉',
-      time: '2h',
-      likes: 42,
-      retweets: 12,
-      comments: 8
-    },
-    {
-      id: 2,
-      content: 'Pro tip: Always use TypeScript for React Native projects. The type safety alone will save you hours of debugging time.',
-      time: '1d',
-      likes: 128,
-      retweets: 34,
-      comments: 25
-    },
-    {
-      id: 3,
-      content: 'Working on some exciting new animations with Reanimated 3. The performance improvements are incredible!',
-      time: '2d',
-      likes: 89,
-      retweets: 21,
-      comments: 15
+  const handleLikeToggle = async (post, e) => {
+    e.stopPropagation()
+    try {
+      if (isPostLiked(post)) {
+        await unlike({ variables: { postId: post._id } })
+      } else {
+        await like({ variables: { postId: post._id } })
+      }
+    } catch (error) {
+      console.error('Error toggling like:', error)
     }
-  ]
+  }
 
-  const renderPost = (post) => (
-    <View key={post.id} style={styles.postContainer}>
-      <View style={styles.postContent}>
-        <Text style={styles.postText}>{post.content}</Text>
-      </View>
-      
-      <View style={styles.postMeta}>
-        <Text style={styles.postTime}>{post.time}</Text>
-      </View>
 
-      <View style={styles.postActions}>
-        <TouchableOpacity style={styles.actionButton}>
-          <Ionicons name="chatbubble-outline" size={16} color="#71767b" />
-          <Text style={styles.actionCount}>{post.comments}</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.actionButton}>
-          <Ionicons name="repeat-outline" size={16} color="#71767b" />
-          <Text style={styles.actionCount}>{post.retweets}</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.actionButton}>
-          <Ionicons name="heart-outline" size={16} color="#71767b" />
-          <Text style={styles.actionCount}>{post.likes}</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.actionButton}>
-          <Ionicons name="share-outline" size={16} color="#71767b" />
+  // Use real posts data from GraphQL query
+  const posts = postsData?.getPostByAuthorId || []
+
+  const renderPost = ({ item }) => (
+    <View style={styles.postContainer}>
+      <View style={styles.tweetLayout}>
+        {/* Left Side - Profile Image */}
+        <View style={styles.profileSection}>
+          <View style={styles.postProfileImage}>
+            <Text style={styles.postProfileInitial}>
+              {item.author.name[0].toUpperCase()}
+            </Text>
+          </View>
+        </View>
+
+        {/* Right Side - Post Content */}
+        <TouchableOpacity
+          style={styles.contentSection}
+          onPress={() => {
+            navigation.navigate("PostDetailScreen", {
+              postId: item._id,
+            });
+          }}
+          activeOpacity={0.95}
+        >
+          {/* User Info Header */}
+          <View style={styles.postHeader}>
+            <View style={styles.postInfo}>
+              <View style={styles.userInfo}>
+                <Text style={styles.username}>
+                  {item.author.username}
+                </Text>
+                <Text style={styles.handle}>@{item.author.username}</Text>
+                <Text style={styles.time}>·</Text>
+                <Text style={styles.time}>{formatTimeAgo(item.createdAt)}</Text>
+              </View>
+            </View>
+            
+            <TouchableOpacity 
+              style={styles.moreButton}
+              onPress={(e) => {
+                e.stopPropagation();
+                // Handle more actions
+              }}
+            >
+              <Ionicons
+                name="ellipsis-horizontal"
+                size={16}
+                color="#71767b"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {/* Post Content */}
+          <View style={styles.postContent}>
+            <Text style={styles.postText}>{item.content}</Text>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.postActions}>
+            <TouchableOpacity 
+              style={styles.actionButton}
+              onPress={(e) => {
+                e.stopPropagation();
+                navigation.navigate("AddCommentScreen", { postId: item._id })
+              }}
+            >
+              <Ionicons name="chatbubble-outline" size={16} color="#71767b" />
+              <Text style={styles.actionCount}>{item.comments.length}</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.actionButton}
+              onPress={(e) => {
+                e.stopPropagation();
+                // Handle retweet action
+              }}
+            >
+              <Ionicons name="repeat-outline" size={16} color="#71767b" />
+              <Text style={styles.actionCount}>0</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.actionButton}
+              onPress={(e) => handleLikeToggle(item, e)}
+            >
+              <Ionicons 
+                name={isPostLiked(item) ? "heart" : "heart-outline"} 
+                size={16} 
+                color={isPostLiked(item) ? "#f91880" : "#71767b"} 
+              />
+              <Text style={styles.actionCount}>{item.likes.length}</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.actionButton}
+              onPress={(e) => {
+                e.stopPropagation();
+                // Handle share action
+              }}
+            >
+              <Ionicons name="share-outline" size={16} color="#71767b" />
+            </TouchableOpacity>
+          </View>
         </TouchableOpacity>
       </View>
     </View>
@@ -122,7 +197,29 @@ const ProfileScreen = ({route}) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'posts':
-        return posts.map(renderPost)
+        if (postsLoading) {
+          return (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>Loading posts...</Text>
+            </View>
+          )
+        }
+        if (posts.length === 0) {
+          return (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>No posts yet</Text>
+            </View>
+          )
+        }
+        return (
+          <FlatList
+            data={posts}
+            renderItem={renderPost}
+            keyExtractor={(item) => item._id}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={false}
+          />
+        )
       case 'replies':
         return (
           <View style={styles.emptyState}>
@@ -466,6 +563,58 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 0.5,
     borderBottomColor: '#2f3336',
+  },
+  tweetLayout: {
+    flexDirection: 'row',
+  },
+  profileSection: {
+    marginRight: 12,
+  },
+  postProfileImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#1DA1F2',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  postProfileInitial: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  contentSection: {
+    flex: 1,
+  },
+  postHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 4,
+  },
+  postInfo: {
+    flex: 1,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  username: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginRight: 4,
+  },
+  handle: {
+    color: '#71767b',
+    fontSize: 15,
+    marginRight: 4,
+  },
+  time: {
+    color: '#71767b',
+    fontSize: 15,
+    marginRight: 4,
   },
   postContent: {
     marginBottom: 8,

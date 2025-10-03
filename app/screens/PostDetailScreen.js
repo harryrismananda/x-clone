@@ -10,8 +10,9 @@ import {
   StatusBar 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useQuery } from '@apollo/client/react'
+import { useQuery, useMutation } from '@apollo/client/react'
 import { GET_POST_DETAIL } from '../graphql/queries'
+import { COMMENT } from '../graphql/mutations'
 import ProfileContext from '../contexts/ProfileContext'
 
 
@@ -22,10 +23,35 @@ const PostDetailScreen = ({route}) => {
   const {data, loading, error} = useQuery(GET_POST_DETAIL, {
     variables: {postId}
   });
+  const [addComment] = useMutation(COMMENT, {
+    refetchQueries: [{query: GET_POST_DETAIL, variables: {postId}}]
+  });
   // console.log(data);
   const [replyText, setReplyText] = useState('')
   const [liked, setLiked] = useState(false)
   const [retweeted, setRetweeted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleReplySubmit = async () => {
+    if (replyText.trim().length === 0) return
+    
+    setIsSubmitting(true)
+    try {
+      await addComment({
+        variables: {
+          newComment: {
+            postId: postId,
+            content: replyText.trim()
+          }
+        }
+      })
+      setReplyText('')
+    } catch (error) {
+      console.error('Error adding comment:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
 
   const renderReply = (reply, index) => (
@@ -38,7 +64,7 @@ const PostDetailScreen = ({route}) => {
         <View style={styles.replyInfo}>
           <View style={styles.userInfo}>
             <Text style={styles.username}>{reply.username}</Text>
-            <Text style={styles.handle}>{reply.username}</Text>
+            <Text style={styles.handle}>@{reply.username}</Text>
             <Text style={styles.time}>·</Text>
             
           </View>
@@ -97,7 +123,7 @@ const PostDetailScreen = ({route}) => {
             </View>
             <View style={styles.postInfo}>
               <Text style={styles.username}>{data.getPostById.author.username}</Text>
-              <Text style={styles.handle}>{data.getPostById.author.username}</Text>
+              <Text style={styles.handle}>@{data.getPostById.author.username}</Text>
             </View>
             <TouchableOpacity style={styles.moreButton}>
               <Ionicons name="ellipsis-horizontal" size={20} color="#71767b" />
@@ -152,7 +178,7 @@ const PostDetailScreen = ({route}) => {
         {/* Reply Input */}
         <View style={styles.replyInputContainer}>
           <View style={styles.profileImageSmall}>
-            <Text style={styles.profileInitialSmall}>Y</Text>
+            <Text style={styles.profileInitialSmall}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
           </View>
           <View style={styles.replyInputWrapper}>
             <TextInput
@@ -165,10 +191,11 @@ const PostDetailScreen = ({route}) => {
             />
             <TouchableOpacity 
               style={[styles.replyButton, replyText.length > 0 && styles.replyButtonActive]}
-              disabled={replyText.length === 0}
+              disabled={replyText.length === 0 || isSubmitting}
+              onPress={handleReplySubmit}
             >
               <Text style={[styles.replyButtonText, replyText.length > 0 && styles.replyButtonTextActive]}>
-                Reply
+                {isSubmitting ? 'Replying...' : 'Reply'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -369,7 +396,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   userInfo: {
-    flexDirection: 'row',
+    flexDirection: 'col',
     alignItems: 'center',
     flexWrap: 'wrap',
   },

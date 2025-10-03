@@ -11,10 +11,11 @@ import {
   FlatList 
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useQuery } from '@apollo/client/react'
+import { useQuery, useMutation } from '@apollo/client/react'
 import ProfileContext from '../contexts/ProfileContext'
 import { useNavigation } from '@react-navigation/native'
 import { USER_POST } from '../graphql/queries'
+import { LIKE, UNLIKE } from '../graphql/mutations'
 import { formatTimeAgo } from '../helpers/helper'
 
 const { width } = Dimensions.get('window')
@@ -25,6 +26,12 @@ const UserProfileScreen = () => {
   const {data, loading, error} = useQuery(USER_POST);
   const profileData = useContext(ProfileContext)
   const navigation = useNavigation()
+  const [like] = useMutation(LIKE, {
+    refetchQueries: [{query: USER_POST}]
+  })
+  const [unlike] = useMutation(UNLIKE, {
+    refetchQueries: [{query: USER_POST}]
+  })
   const [activeTab, setActiveTab] = useState('posts')
   const [isFollowing, setIsFollowing] = useState(false)
 
@@ -44,6 +51,23 @@ const UserProfileScreen = () => {
 
   // Use real posts data from GraphQL query
   const posts = data?.getUserPost || []
+
+  const isPostLiked = (post) => {
+    return post.likes?.some(like => like.username === profileData.getUserProfile?.username) || false
+  }
+
+  const handleLikeToggle = async (post, e) => {
+    e.stopPropagation()
+    try {
+      if (isPostLiked(post)) {
+        await unlike({ variables: { postId: post._id } })
+      } else {
+        await like({ variables: { postId: post._id } })
+      }
+    } catch (error) {
+      console.error('Error toggling like:', error)
+    }
+  }
 
   const renderPost = ({ item }) => (
     <View style={styles.postContainer}>
@@ -106,7 +130,7 @@ const UserProfileScreen = () => {
               style={styles.actionButton}
               onPress={(e) => {
                 e.stopPropagation();
-                navigation.navigate("AddCommentScreen")
+                navigation.navigate("AddCommentScreen", { postId: item._id })
               }}
             >
               <Ionicons name="chatbubble-outline" size={16} color="#71767b" />
@@ -126,12 +150,13 @@ const UserProfileScreen = () => {
             
             <TouchableOpacity 
               style={styles.actionButton}
-              onPress={(e) => {
-                e.stopPropagation();
-                // Handle like action
-              }}
+              onPress={(e) => handleLikeToggle(item, e)}
             >
-              <Ionicons name="heart-outline" size={16} color="#71767b" />
+              <Ionicons 
+                name={isPostLiked(item) ? "heart" : "heart-outline"} 
+                size={16} 
+                color={isPostLiked(item) ? "#f91880" : "#71767b"} 
+              />
               <Text style={styles.actionCount}>{item.likes.length}</Text>
             </TouchableOpacity>
             
@@ -245,14 +270,6 @@ const UserProfileScreen = () => {
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconButton}>
               <Ionicons name="notifications-outline" size={20} color="#ffffff" />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.followButton, isFollowing && styles.followingButton]}
-              onPress={() => setIsFollowing(!isFollowing)}
-            >
-              <Text style={[styles.followButtonText, isFollowing && styles.followingButtonText]}>
-                {isFollowing ? 'Following' : 'Follow'}
-              </Text>
             </TouchableOpacity>
           </View>
 

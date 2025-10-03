@@ -172,7 +172,7 @@ const HomeScreen = () => {
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
-                        navigation.navigate("AddCommentScreen")
+                        navigation.navigate("AddCommentScreen", {postId: item._id})
                       }}
                     >
                       <Ionicons
