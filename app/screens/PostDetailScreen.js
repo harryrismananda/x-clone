@@ -44,7 +44,7 @@ const PostDetailScreen = ({route}) => {
   const {data, loading, error} = useQuery(GET_POST_DETAIL, {
     variables: {postId}
   });
-  console.log(data);
+  // console.log(data);
   const [replyText, setReplyText] = useState('')
   const [liked, setLiked] = useState(false)
   const [retweeted, setRetweeted] = useState(false)

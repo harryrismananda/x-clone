@@ -9,9 +9,13 @@ import client from "./config/apollo";
 import * as SecureStore from 'expo-secure-store';
 
 
+
+
+
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   // console.log(isLoggedIn);
+
 
   const checkToken = async () => {
     const token = await SecureStore.getItemAsync("access_token")

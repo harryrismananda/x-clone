@@ -10,12 +10,18 @@ import { useContext } from "react";
 import AuthContext from "../contexts/AuthContext";
 import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
+import ProfileContext from "../contexts/ProfileContext";
+import { useApolloClient } from "@apollo/client/react";
 const Drawer = createDrawerNavigator();
 
 const CustomDrawerContent = (props) => {
   const { setIsLoggedIn } = useContext(AuthContext);
+  const profileData = useContext(ProfileContext)
+  const client = useApolloClient()
+  // console.log(profileData);
   const handleLogout = async () => {
     await SecureStore.deleteItemAsync("access_token");
+    await client.clearStore()
     setIsLoggedIn(false);
   };
   return (
@@ -27,19 +33,19 @@ const CustomDrawerContent = (props) => {
       {/* Profile Header */}
       <View style={styles.profileHeader}>
         <View style={styles.profileImage}>
-          <Text style={styles.profileInitial}>J</Text>
+          <Text style={styles.profileInitial}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>John Doe</Text>
-          <Text style={styles.profileHandle}>@johndoe</Text>
+          <Text style={styles.profileName}>{profileData.getUserProfile.name}</Text>
+          <Text style={styles.profileHandle}>@{profileData.getUserProfile.username}</Text>
                 {/* Followers Stats */}
       <View style={styles.statsContainer}>
         <Text style={styles.statsText}>
-          <Text style={styles.statsNumber}>387</Text>
+          <Text style={styles.statsNumber}>{profileData.getUserProfile.followingData.length}</Text>
           <Text style={styles.statsLabel}> Following</Text>
         </Text>
         <Text style={styles.statsText}>
-          <Text style={styles.statsNumber}>1,247</Text>
+          <Text style={styles.statsNumber}>{profileData.getUserProfile.followersData.length}</Text>
           <Text style={styles.statsLabel}> Followers</Text>
         </Text>
       </View>
@@ -57,7 +63,7 @@ const CustomDrawerContent = (props) => {
             <Ionicons name="person-outline" size={size} color={color} />
           )}
           onPress={() => {
-            props.navigation.navigate("ProfileScreen");
+            props.navigation.navigate("UserProfileScreen");
           }}
           activeBackgroundColor="rgba(29, 155, 240, 0.1)"
           activeTintColor="#1d9bf0"

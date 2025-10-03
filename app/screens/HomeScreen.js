@@ -13,8 +13,10 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { gql } from "@apollo/client";
-import { useQuery } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { Ionicons } from "@expo/vector-icons";
+import { useContext } from "react";
+import ProfileContext from "../contexts/ProfileContext";
 
 const POSTS = gql`
   query GetPosts {
@@ -42,12 +44,99 @@ const POSTS = gql`
   }
 `;
 
+const LIKE = gql`
+mutation AddLike($postId: ID) {
+  addLike(postId: $postId)
+}
+`
+
+const UNLIKE = gql`
+mutation Unlike($postId: ID) {
+  unlike(postId: $postId)
+}`
+
 const { width } = Dimensions.get("window");
 
 const HomeScreen = () => {
   const { data, loading, error } = useQuery(POSTS);
-  console.log(data);
+  const [like, {data:likeData, loading:likeLoading, error:likeError}] = useMutation(LIKE, {
+    refetchQueries: [{query: POSTS}] 
+  })
+  const [unlike, {data:unlikeData, loading:unlikeLoading, error:unlikeError}] = useMutation(UNLIKE, {
+    refetchQueries: [{query: POSTS}] 
+  })
+  const profileData = useContext(ProfileContext)
+  // console.log(data);
   const navigation = useNavigation();
+  
+  const handleLike = (postId) => {
+    like({variables:
+      {postId}
+    })
+  }
+  
+  const handleUnlike = (postId) => {
+    unlike({variables:
+      {postId}
+    })
+  }
+
+  // Check if current user has liked the post
+  const isPostLiked = (post) => {
+    return post.likes.some(like => like.username === profileData.getUserProfile.username);
+  }
+
+  // Handle like/unlike toggle
+  const handleLikeToggle = (post) => {
+    if (isPostLiked(post)) {
+      handleUnlike(post._id);
+    } else {
+      handleLike(post._id);
+    }
+  }
+
+  // Format time from createdAt to relative time
+  const formatTimeAgo = (createdAt) => {
+    try {
+      const now = new Date();
+      const postTime = new Date(createdAt);
+      
+      // Check if the date is valid
+      if (isNaN(postTime.getTime())) {
+        return 'Invalid date';
+      }
+      
+      const diffInMs = now - postTime;
+      
+      // Handle future dates or negative differences
+      if (diffInMs < 0) {
+        return 'now';
+      }
+      
+      const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+      const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+      if (diffInMinutes < 1) {
+        return 'now';
+      } else if (diffInMinutes < 60) {
+        return `${diffInMinutes}m`;
+      } else if (diffInHours < 24) {
+        return `${diffInHours}h`;
+      } else if (diffInDays < 7) {
+        return `${diffInDays}d`;
+      } else {
+        // For posts older than a week, show the date in Indonesian format
+        return postTime.toLocaleDateString('id-ID', { 
+          day: 'numeric',
+          month: 'short'
+        });
+      }
+    } catch (error) {
+      console.log('Error formatting date:', error);
+      return 'Invalid date';
+    }
+  }
 
   if (loading)
     return (
@@ -72,7 +161,7 @@ const HomeScreen = () => {
           onPress={() => navigation.openDrawer()}
         >
           <View style={styles.headerProfileImage}>
-            <Text style={styles.headerProfileInitial}>J</Text>
+            <Text style={styles.headerProfileInitial}>{profileData.getUserProfile.username[0].toUpperCase()}</Text>
           </View>
         </TouchableOpacity>
         <View style={styles.logoContainer}>
@@ -113,15 +202,9 @@ const HomeScreen = () => {
                         <Text style={styles.username}>
                           {item.author.username}
                         </Text>
-                        <Text style={styles.handle}>{item.author.username}</Text>
+                        <Text style={styles.handle}>@{item.author.username}</Text>
                         <Text style={styles.time}>·</Text>
-                        <Text style={styles.time}>{`${new Date(
-                          item.createdAt
-                        ).getFullYear()} ${new Date(
-                          item.createdAt
-                        ).getMonth()} ${new Date(
-                          item.createdAt
-                        ).getDate()}`}</Text>
+                        <Text style={styles.time}>{formatTimeAgo(item.createdAt)}</Text>
                       </View>
                     </View>
                     
@@ -177,11 +260,20 @@ const HomeScreen = () => {
                       style={styles.actionButton}
                       onPress={(e) => {
                         e.stopPropagation();
-                        // Handle like action
+                        handleLikeToggle(item)
                       }}
                     >
-                      <Ionicons name="heart-outline" size={16} color="#71767b" />
-                      <Text style={styles.actionCount}>{item.likes.length}</Text>
+                      <Ionicons 
+                        name={isPostLiked(item) ? "heart" : "heart-outline"} 
+                        size={16} 
+                        color={isPostLiked(item) ? "#f91880" : "#71767b"} 
+                      />
+                      <Text style={[
+                        styles.actionCount,
+                        isPostLiked(item) && styles.likedCount
+                      ]}>
+                        {item.likes.length}
+                      </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity 
@@ -353,6 +445,9 @@ const styles = StyleSheet.create({
     color: "#71767b",
     fontSize: 13,
     marginLeft: 8,
+  },
+  likedCount: {
+    color: "#f91880",
   },
   floatingButton: {
     position: "absolute",
